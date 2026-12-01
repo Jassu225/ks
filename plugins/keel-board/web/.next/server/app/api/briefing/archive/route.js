@@ -1,0 +1,11 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/briefing/archive/route.js")
+R.c("server/chunks/[root-of-the-server]__08u-ikqfph431._.js")
+R.c("server/chunks/_14j8x7r5xnmf_._.js")
+R.c("server/chunks/lib_envfile_ts_1i74bx-26stre._.js")
+R.c("server/chunks/_0l5-7tny5ripp._.js")
+R.c("server/chunks/[root-of-the-server]__048f1wnr8pysf._.js")
+R.c("server/chunks/lib_boardConfig_ts_1zynaj__s8ztu._.js")
+R.c("server/chunks/[root-of-the-server]__10maadzx027fk._.js")
+R.c("server/chunks/_next-internal_server_app_api_briefing_archive_route_actions_133zrthh34mk-.js")
+R.m(24875)
+module.exports=R.m(24875).exports

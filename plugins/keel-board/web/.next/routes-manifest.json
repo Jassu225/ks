@@ -1,0 +1,303 @@
+{
+  "version": 3,
+  "pages404": true,
+  "appType": "app",
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "priority": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    }
+  ],
+  "headers": [],
+  "onMatchHeaders": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_global-error",
+      "regex": "^/_global\\-error(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_global\\-error(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/activity",
+      "regex": "^/activity(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/activity(?:/)?$"
+    },
+    {
+      "page": "/api/archive-preflight",
+      "regex": "^/api/archive\\-preflight(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/archive\\-preflight(?:/)?$"
+    },
+    {
+      "page": "/api/backup-runs",
+      "regex": "^/api/backup\\-runs(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/backup\\-runs(?:/)?$"
+    },
+    {
+      "page": "/api/briefing/archive",
+      "regex": "^/api/briefing/archive(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/briefing/archive(?:/)?$"
+    },
+    {
+      "page": "/api/briefing/due",
+      "regex": "^/api/briefing/due(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/briefing/due(?:/)?$"
+    },
+    {
+      "page": "/api/briefing/master",
+      "regex": "^/api/briefing/master(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/briefing/master(?:/)?$"
+    },
+    {
+      "page": "/api/briefing/request",
+      "regex": "^/api/briefing/request(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/briefing/request(?:/)?$"
+    },
+    {
+      "page": "/api/card-refresh",
+      "regex": "^/api/card\\-refresh(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/card\\-refresh(?:/)?$"
+    },
+    {
+      "page": "/api/devices",
+      "regex": "^/api/devices(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/devices(?:/)?$"
+    },
+    {
+      "page": "/api/errors",
+      "regex": "^/api/errors(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/errors(?:/)?$"
+    },
+    {
+      "page": "/api/kill",
+      "regex": "^/api/kill(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/kill(?:/)?$"
+    },
+    {
+      "page": "/api/notes",
+      "regex": "^/api/notes(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/notes(?:/)?$"
+    },
+    {
+      "page": "/api/notes/config",
+      "regex": "^/api/notes/config(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/notes/config(?:/)?$"
+    },
+    {
+      "page": "/api/notes/slack/names",
+      "regex": "^/api/notes/slack/names(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/notes/slack/names(?:/)?$"
+    },
+    {
+      "page": "/api/notes/slack/resolve",
+      "regex": "^/api/notes/slack/resolve(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/notes/slack/resolve(?:/)?$"
+    },
+    {
+      "page": "/api/open-env",
+      "regex": "^/api/open\\-env(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/open\\-env(?:/)?$"
+    },
+    {
+      "page": "/api/open-notification-settings",
+      "regex": "^/api/open\\-notification\\-settings(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/open\\-notification\\-settings(?:/)?$"
+    },
+    {
+      "page": "/api/pause",
+      "regex": "^/api/pause(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/pause(?:/)?$"
+    },
+    {
+      "page": "/api/pick-folder",
+      "regex": "^/api/pick\\-folder(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/pick\\-folder(?:/)?$"
+    },
+    {
+      "page": "/api/processes",
+      "regex": "^/api/processes(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/processes(?:/)?$"
+    },
+    {
+      "page": "/api/projects",
+      "regex": "^/api/projects(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/projects(?:/)?$"
+    },
+    {
+      "page": "/api/projects/stop",
+      "regex": "^/api/projects/stop(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/projects/stop(?:/)?$"
+    },
+    {
+      "page": "/api/reminders",
+      "regex": "^/api/reminders(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/reminders(?:/)?$"
+    },
+    {
+      "page": "/api/reminders-preflight",
+      "regex": "^/api/reminders\\-preflight(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/reminders\\-preflight(?:/)?$"
+    },
+    {
+      "page": "/api/run-command",
+      "regex": "^/api/run\\-command(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/run\\-command(?:/)?$"
+    },
+    {
+      "page": "/api/settings",
+      "regex": "^/api/settings(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/settings(?:/)?$"
+    },
+    {
+      "page": "/api/store/live",
+      "regex": "^/api/store/live(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/store/live(?:/)?$"
+    },
+    {
+      "page": "/api/transcript-backup",
+      "regex": "^/api/transcript\\-backup(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/transcript\\-backup(?:/)?$"
+    },
+    {
+      "page": "/api/transcript-restore",
+      "regex": "^/api/transcript\\-restore(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/transcript\\-restore(?:/)?$"
+    },
+    {
+      "page": "/api/version",
+      "regex": "^/api/version(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/version(?:/)?$"
+    },
+    {
+      "page": "/api/worktree-busy",
+      "regex": "^/api/worktree\\-busy(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/worktree\\-busy(?:/)?$"
+    },
+    {
+      "page": "/api/worktree-kill",
+      "regex": "^/api/worktree\\-kill(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/worktree\\-kill(?:/)?$"
+    },
+    {
+      "page": "/backups",
+      "regex": "^/backups(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/backups(?:/)?$"
+    },
+    {
+      "page": "/briefing",
+      "regex": "^/briefing(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/briefing(?:/)?$"
+    },
+    {
+      "page": "/commands",
+      "regex": "^/commands(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/commands(?:/)?$"
+    },
+    {
+      "page": "/daily",
+      "regex": "^/daily(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/daily(?:/)?$"
+    },
+    {
+      "page": "/errors",
+      "regex": "^/errors(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/errors(?:/)?$"
+    },
+    {
+      "page": "/notes",
+      "regex": "^/notes(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/notes(?:/)?$"
+    },
+    {
+      "page": "/processes",
+      "regex": "^/processes(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/processes(?:/)?$"
+    },
+    {
+      "page": "/settings",
+      "regex": "^/settings(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/settings(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments",
+    "clientParamParsing": false,
+    "dynamicRSCPrerender": false
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  }
+}

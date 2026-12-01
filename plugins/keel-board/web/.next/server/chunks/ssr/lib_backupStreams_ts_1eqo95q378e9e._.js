@@ -1,0 +1,3 @@
+module.exports=[6871,a=>{"use strict";function b(a){return`backup-run:${a}`}a.s(["f",0,"backup:all","i",0,function(a){return`backup:${a}`},"o",0,function(a){return[...a.matchAll(/\[keel-board backup\] run (\S+) started/g)].map(a=>b(a[1]??""))},"x",0,b,"s",0,function(a){return`remove:${a}`},"P",0,function(a){return`restore:${a}`}])}];
+
+//# sourceMappingURL=lib_backupStreams_ts_1eqo95q378e9e._.js.map

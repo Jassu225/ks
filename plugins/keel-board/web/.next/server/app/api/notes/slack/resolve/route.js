@@ -1,0 +1,11 @@
+var R=require("../../../../../chunks/[turbopack]_runtime.js")("server/app/api/notes/slack/resolve/route.js")
+R.c("server/chunks/[externals]_firebase-admin_18wdwdm_yyp81._.js")
+R.c("server/chunks/lib_boardConfig_ts_1zynaj__s8ztu._.js")
+R.c("server/chunks/lib_envfile_ts_1i74bx-26stre._.js")
+R.c("server/chunks/[root-of-the-server]__048f1wnr8pysf._.js")
+R.c("server/chunks/_0gx6wcer266u9._.js")
+R.c("server/chunks/_0l5-7tny5ripp._.js")
+R.c("server/chunks/[root-of-the-server]__10maadzx027fk._.js")
+R.c("server/chunks/_next-internal_server_app_api_notes_slack_resolve_route_actions_0ydxzwe6zyf72.js")
+R.m(65548)
+module.exports=R.m(65548).exports

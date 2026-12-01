@@ -1,0 +1,11 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/store/live/route.js")
+R.c("server/chunks/[externals]_firebase-admin_17_j-gcddj30s._.js")
+R.c("server/chunks/_0_307f-syz4ao._.js")
+R.c("server/chunks/lib_envfile_ts_1i74bx-26stre._.js")
+R.c("server/chunks/[root-of-the-server]__048f1wnr8pysf._.js")
+R.c("server/chunks/_1urtg9rvqn2-b._.js")
+R.c("server/chunks/lib_boardConfig_ts_1zynaj__s8ztu._.js")
+R.c("server/chunks/[root-of-the-server]__10maadzx027fk._.js")
+R.c("server/chunks/_next-internal_server_app_api_store_live_route_actions_047la2m8bsqme.js")
+R.m(32839)
+module.exports=R.m(32839).exports
