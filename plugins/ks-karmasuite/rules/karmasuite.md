@@ -8,6 +8,8 @@ named by `profile.json`).
 
 PRs must reference a Linear ticket (KAR-XXX) in the "Closes" section.
 
+Greptile reviews every PR. Its review loop is the `greploop` skill (`review.loop` in `profile.json`): run it on an open PR to fix and resolve Greptile's comments until it scores 5/5 with none left open, or for 5 rounds at most. A new Greptile review is asked for with a PR comment `@greptile review`; greploop does that itself.
+
 ## Code Quality
 
 Do not run ESLint or Prettier manually — hooks handle formatting and linting automatically on every Stop and SubagentStop event. Type checking is not a hook (it was too heavy to run on every stop): run `quality-typecheck.sh` (on `PATH`; it checks only the changed files) once per phase during phase verification, not after every edit. Tests must also be run explicitly during phase verification.
