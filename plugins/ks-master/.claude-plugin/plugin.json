@@ -1,0 +1,9 @@
+{
+  "name": "ks-master",
+  "version": "0.1.0",
+  "description": "KarmaSuite's own skills for its keel master session (karmasuite-master): reviewing a pull request from its Slack review request. Loaded by the master's launcher for that session only; never installed",
+  "author": {
+    "name": "Jaswanth Sai Sattenapalli"
+  },
+  "defaultEnabled": false
+}

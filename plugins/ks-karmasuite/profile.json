@@ -76,6 +76,11 @@
       "use": "Bug reports and walkthroughs are often Loom videos, and test videos are shared there. Use the plugin's Atlassian MCP server (`atlassian`). Read: `getLoomObjectsContent` with the share URL gives a video's transcript and metadata; to see what was on screen, `getLoomVideoDownloadUrl` gives an MP4 to download and watch. Upload a local video (such as keel-browser test-video's `review.mp4`) in four steps: `createLoomObjectUpload` (contentType `video/mp4`, the file's size in bytes); write its result, as returned, with the Write tool to `upload.json` in the ticket's (gitignored) workflow folder, then run `ks-loom-upload <video> --upload-json <that file>` as its own one-line Bash command (no heredoc, no `cd` before it), which deletes that file, signs and PUTs the video, and prints the `completionPayload` (never sign the PUT yourself: curl's SigV4 fails on the key's `:`); `publishLoomObject` with that payload's `keyPath` and `fileName`, which returns the share URL; then `updateLoomObjectMetadata` with the title `ks-loom-title [<PR>]` prints: `<ticket ID> - <PR title without its conventional-commit prefix>`, first word capitalised, from the PR's title, not Linear's (a ticket can have several PRs, each with its own video). `updateLoomObjectMetadata` also renames a video. Loom drops MP4 chapter markers: wherever a Loom link is posted, list test-video's chapters with their start times beside it. Visibility stays OWNER or WORKSPACE, never PUBLIC. Sharing with people, comments, and changes to videos you didn't upload only when the user asks."
     }
   ],
+  "master": {
+    "plugins": [
+      "ks-master"
+    ]
+  },
   "review": {
     "loop": "greploop",
     "rerequest": "@greptileai"

@@ -10,7 +10,7 @@ by where it is switched on, not by a test inside it.
 
 | Part | What it holds |
 |---|---|
-| `profile.json` | What the `keel` plugin reads: the project it is for (its remote), its worktree folder, copies and setup, its rules files, its sources (Linear, Slack, Grain, Vercel, Loom), its knowledge base and its review loop (`review.loop`: `greploop`). Also the Neon guard's data (`neon`) |
+| `profile.json` | What the `keel` plugin reads: the project it is for (its remote), its worktree folder, copies and setup, its rules files, its sources (Linear, Slack, Grain, Vercel, Loom), its knowledge base, its review loop (`review.loop`: `greploop`) and the plugins its master session loads (`master.plugins`: `ks-master`). Also the Neon guard's data (`neon`) |
 | `rules/karmasuite.md` | KarmaSuite's rules: coding conventions, Linear and Slack use, where the Slack templates are, how to deploy. Named in `profile.json` (`rules`), so the `keel` plugin adds them to a session's context in the KarmaSuite checkout and its worktrees |
 | `rules/neon.md`, `scripts/session-rules.sh` | Which Neon connection to use, and how. The plugin's own SessionStart hook adds it to every session the plugin is switched on in, with the connections and the guard it describes |
 | `.mcp.json` | The two Neon connections: `neon` (can write) and `neon-ro` (`?readonly=true`: Neon removes every write tool and runs SQL read-only); and `atlassian`, Atlassian's MCP server, for Loom videos (see "Loom") |
