@@ -4,18 +4,19 @@ KarmaSuite's **project profile** for the `keel` workflow: everything that is
 KarmaSuite's own, kept out of the generic plugin.
 
 **Switch it on in KarmaSuite only.** Nothing in this plugin checks which
-project it is in: its hooks, its deploy scripts, its Neon connections and their
+project it is in: its hooks, its Neon connections and their
 guard run the same wherever it is switched on. Keeping it to KarmaSuite is done
 by where it is switched on, not by a test inside it.
 
 | Part | What it holds |
 |---|---|
-| `profile.json` | What the `keel` plugin reads: the project it is for (its remote), its worktree folder, copies and setup, its rules files, its sources (Linear, Slack, Grain, Vercel, Loom), its knowledge base, its review loop (`review.loop`: `greploop`) and the plugins its master session loads (`master.plugins`: `ks-master`). Also the Neon guard's data (`neon`) |
-| `rules/karmasuite.md` | KarmaSuite's rules: coding conventions, Linear and Slack use, where the Slack templates are, how to deploy. Named in `profile.json` (`rules`), so the `keel` plugin adds them to a session's context in the KarmaSuite checkout and its worktrees |
+| `profile.json` | What the `keel` plugin reads: the project it is for (its remote), its worktree folder, copies and setup, its rules files, its sources (Linear, Slack, Grain, Vercel, Loom), its knowledge base, its review loop (`review.loop`: `greploop`) and what its master session alone gets: the plugins it loads (`master.plugins`: `ks-master`) and its rules (`master.rules`: `rules/master.md`). Also the Neon guard's data (`neon`) |
+| `rules/karmasuite.md` | KarmaSuite's rules: coding conventions, Linear and Slack use, where the Slack templates are. Named in `profile.json` (`rules`), so the `keel` plugin adds them to a session's context in the KarmaSuite checkout and its worktrees |
+| `rules/master.md` | Rules for KarmaSuite's keel master session only (`karmasuite-master`): PR review requests and `/ks-master:pr-review`. Named in `profile.json` (`master.rules`), so keel appends it to the master's system prompt at its start or restart (it survives compaction); no other session reads it |
 | `rules/neon.md`, `scripts/session-rules.sh` | Which Neon connection to use, and how. The plugin's own SessionStart hook adds it to every session the plugin is switched on in, with the connections and the guard it describes |
 | `.mcp.json` | The two Neon connections: `neon` (can write) and `neon-ro` (`?readonly=true`: Neon removes every write tool and runs SQL read-only); and `atlassian`, Atlassian's MCP server, for Loom videos (see "Loom") |
 | `hooks/hooks.json`, `scripts/protect-neon-branch.sh` | The Neon guard: before a Neon MCP tool call, denies one that touches the protected (production) branch, unless it comes through the plugin's read-only connection; see "Neon: two connections and the guard" |
-| `commands/deploy.md`, `scripts/pre-deploy.sh`, `scripts/deploy.sh` | `/ks-karmasuite:deploy`: list the commits in `main` not yet in `live`, post them, pull `main` into `live` and push. The scripts act on the main checkout of the repository the session is in |
+| `stash/` | Stashed, not loaded (Claude Code reads only `commands/`, `skills/` and `bin/` at the plugin's root): the deploy command (`stash/commands/deploy.md`, `/ks-karmasuite:deploy`: list the commits in `main` not yet in `live`, post them, pull `main` into `live` and push), its scripts, `bin/` wrappers and evals. Move them back to bring it back |
 | `slack-templates/` | The PR review request and the release announcement, with KarmaSuite's channels: plain files the rules point at |
 | `hooks/hooks.json`, `scripts/quality-*.sh`, `scripts/typecheck.sh` | Format (Prettier) and lint (ESLint) the changed TypeScript files at the end of every turn; `quality-typecheck.sh` type-checks them on request |
 | `scripts/strip-tracked-claude.sh` | Removes the repository's tracked `.claude` files before and after a worktree is made |
@@ -29,7 +30,7 @@ by where it is switched on, not by a test inside it.
   Mac's list (`keel-project add`) whose remote it names. That needs no install:
   `keel` finds this folder beside itself, or in any known marketplace's copy of
   its repo (this one's: karmasuite).
-- **Everything else** (format and lint, the Neon guard, the deploy command, the
+- **Everything else** (format and lint, the Neon guard, the
   skills) is this
   plugin's own and is loaded by Claude, so the plugin must be switched on in
   the KarmaSuite checkout. `ks-suite` depends on it, so

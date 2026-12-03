@@ -79,6 +79,9 @@
   "master": {
     "plugins": [
       "ks-master"
+    ],
+    "rules": [
+      "rules/master.md"
     ]
   },
   "review": {

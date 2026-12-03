@@ -1,7 +1,7 @@
 {
   "name": "ks-karmasuite",
-  "version": "0.7.0",
-  "description": "KarmaSuite's project profile for the keel workflow: its format, lint, type-check, worktree and deploy commands (profile.json), its coding rules, its skills, its two Neon connections and the guard that keeps production read-only",
+  "version": "0.8.0",
+  "description": "KarmaSuite's project profile for the keel workflow: its format, lint, type-check and worktree commands (profile.json), its coding rules, its skills, its two Neon connections and the guard that keeps production read-only",
   "author": {
     "name": "Jaswanth Sai Sattenapalli"
   },

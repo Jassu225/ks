@@ -87,7 +87,3 @@ KarmaSuite's Slack message templates are files in the `slack-templates` folder o
 Before sending either kind of message, read the template, fill in its variables, and follow what its front matter says: `channel_id` is the channel to send to, `tone` the style to write in, and any send flags it names (the review request is sent with `--no-unfurl`).
 
 When a Slack template specifies a channel, ALWAYS use that channel. Never offer alternative channels as options. Just confirm the message content and send to the template's channel.
-
-## Deploying
-
-A release is `/ks-karmasuite:deploy`: it lists the commits in `main` that are not in `live`, posts them after the user confirms, then pulls `main` into `live` and pushes. Its scripts (`pre-deploy.sh`, `deploy.sh`) act on the main checkout of the repository the session is in.
