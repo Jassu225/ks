@@ -70,13 +70,15 @@
     {
       "name": "loom",
       "can": [
-        "context"
+        "context",
+        "updates"
       ],
-      "use": "Bug reports and walkthroughs are often Loom videos. Use the plugin's Atlassian MCP server (`atlassian`): `getLoomObjectsContent` with the share URL gives a video's transcript and metadata; to see what was on screen, `getLoomVideoDownloadUrl` gives an MP4 to download and watch. Read only: never upload, share, comment on or change a Loom."
+      "use": "Bug reports and walkthroughs are often Loom videos, and test videos are shared there. Use the plugin's Atlassian MCP server (`atlassian`). Read: `getLoomObjectsContent` with the share URL gives a video's transcript and metadata; to see what was on screen, `getLoomVideoDownloadUrl` gives an MP4 to download and watch. Upload: a local video (such as keel-browser test-video's `review.mp4`) with `createLoomObjectUpload`, then `publishLoomObject`, which returns its share URL; give it a clear title (the ticket and what it shows) with `updateLoomObjectMetadata`, which also renames a video. Visibility stays OWNER or WORKSPACE, never PUBLIC. Sharing with people, comments, and changes to videos you didn't upload only when the user asks."
     }
   ],
   "review": {
-    "loop": "greploop"
+    "loop": "greploop",
+    "rerequest": "@greptileai"
   },
   "knowledge": {
     "path": "~/git/ks-docs"

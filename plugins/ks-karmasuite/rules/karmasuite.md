@@ -8,7 +8,7 @@ named by `profile.json`).
 
 PRs must reference a Linear ticket (KAR-XXX) in the "Closes" section.
 
-Greptile reviews every PR. Its review loop is the `greploop` skill (`review.loop` in `profile.json`): run it on an open PR to fix and resolve Greptile's comments until it scores 5/5 with none left open, or for 5 rounds at most. A new Greptile review is asked for with a PR comment `@greptile review`; greploop does that itself.
+Greptile reviews every PR. Its review loop is the `greploop` skill (`review.loop` in `profile.json`): run it on an open PR to fix and resolve Greptile's comments until it scores 5/5 with none left open, or for 5 rounds at most. Greptile reviews a PR by itself only when it opens. After each push to an open PR's branch made outside greploop, ask for a new review with a PR comment `@greptileai` (`review.rerequest` in `profile.json`); greploop asks for its own.
 
 ## Code Quality
 

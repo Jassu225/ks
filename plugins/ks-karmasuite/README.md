@@ -40,8 +40,11 @@ by where it is switched on, not by a test inside it.
 
 Greptile reviews every KarmaSuite PR (its GitHub app is installed on
 `karmasuite/karmasuite`). `profile.json` names its review loop,
-`"review": { "loop": "greploop" }`, and the `keel` plugin runs that skill on a
-PR it opens in auto-mode, before the plan's tests.
+`"review": { "loop": "greploop", "rerequest": "@greptileai" }`. The `keel`
+plugin runs the loop on a PR it opens in auto-mode, before the plan's tests.
+Greptile reviews a PR by itself only when it opens, so after each push to an
+open PR made outside the loop, sessions post the `rerequest` text as a PR
+comment to get the new commits reviewed.
 
 `greploop` is Greptile's own skill (`greptileai/skills`, MIT), not part of this
 plugin. It uses only `git` and `gh` and needs no API key: it comments
@@ -62,16 +65,24 @@ get. `npx skills update` brings Greptile's updates. `gh` must be signed in
 
 ## Loom
 
-Bug reports and walkthroughs often come as Loom videos. `.mcp.json` brings
-Atlassian's MCP server (`atlassian`, `https://mcp.atlassian.com/v2/mcp`), which
-carries Loom's tools: a video's transcript, metadata and action items by its
-share URL (`getLoomObjectsContent`), and a temporary MP4 download
-(`getLoomVideoDownloadUrl`). `profile.json` names Loom as a context source and
-tells agents to only read.
+Bug reports and walkthroughs often come as Loom videos, and test videos are
+shared there. `.mcp.json` brings Atlassian's MCP server (`atlassian`,
+`https://mcp.atlassian.com/v2/mcp`), which carries Loom's tools. `profile.json`
+names Loom as a source for context and updates, and tells agents how to use it:
+
+- **Read:** a video's transcript, metadata and action items by its share URL
+  (`getLoomObjectsContent`), and a temporary MP4 download
+  (`getLoomVideoDownloadUrl`).
+- **Upload and rename:** a local video, such as keel-browser test-video's
+  `review.mp4` (`createLoomObjectUpload`, then `publishLoomObject` for the
+  share URL), and its title and description (`updateLoomObjectMetadata`).
+  Visibility stays owner or workspace, never public.
+- **Only when asked:** sharing with people, comments, and changes to videos the
+  agent didn't upload.
 
 - **Sign in once:** `/mcp`, pick `plugin:ks-karmasuite:atlassian`, sign in
   with your Atlassian account, choose the site linked to KarmaSuite's Loom
-  workspace and approve Loom's permissions. A Loom workspace not linked to an
+  workspace and approve Loom's read and write permissions. A Loom workspace not linked to an
   Atlassian Cloud site doesn't show up there.
 - It sees only the videos your Loom account can see.
 - The same server also carries Atlassian's other tools (Jira, Confluence);
