@@ -98,7 +98,9 @@ get. `npx skills update` brings Greptile's updates. `gh` must be signed in
 Bug reports and walkthroughs often come as Loom videos, and test videos are
 shared there. `.mcp.json` brings Atlassian's MCP server (`atlassian`,
 `https://mcp.atlassian.com/v2/mcp`), which carries Loom's tools. `profile.json`
-names Loom as a source for context and updates, and tells agents how to use it:
+names Loom as a source for context and updates, and the rules (`rules/karmasuite.md`)
+point agents here: **this section is the procedure agents follow** whenever
+they read, upload or rename a Loom.
 
 - **Read:** a video's transcript, metadata and action items by its share URL
   (`getLoomObjectsContent`), and a temporary MP4 download
@@ -106,13 +108,14 @@ names Loom as a source for context and updates, and tells agents how to use it:
 - **Upload and rename:** a local video, such as keel-browser test-video's
   `review.mp4`, and its title and description (`updateLoomObjectMetadata`).
   Visibility stays owner or workspace, never public. An upload is four steps:
-  1. `createLoomObjectUpload` returns an S3 PUT URL and temporary STS
-     credentials.
+  1. `createLoomObjectUpload` (content type `video/mp4`, the file's size in
+     bytes) returns an S3 PUT URL and temporary STS credentials.
   2. The agent writes that result to `upload.json` in the ticket's
      gitignored workflow folder (Write tool) and runs `ks-loom-upload <video>
      --upload-json <that file>` (`scripts/loom-upload.py`, on PATH) as its own
-     one-line Bash command: a multi-line command (a heredoc) can stop an
-     auto-mode run on a permission prompt. The helper deletes the file as soon
+     one-line Bash command, with no heredoc and no `cd` before it: a
+     multi-line command can stop an auto-mode run on a permission prompt.
+     Never sign or send the PUT any other way. The helper deletes the file as soon
      as it has read it, signs the PUT with SigV4 and uploads the video through
      the sandbox's proxy (no sandbox exclusion needed), then prints the
      `completionPayload`. `curl --aws-sigv4` can't do this: the object key

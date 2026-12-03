@@ -87,6 +87,10 @@ When a message should mention or address someone (e.g., "ask John…", "tell Sar
 
 Always show the user the full message and target channel, and get explicit confirmation before sending.
 
+## Loom
+
+How to read, upload and rename Loom videos (KarmaSuite's steps and helpers) is in the "Loom" section of the `ks-karmasuite` plugin's `README.md` (`keel-root ks-karmasuite` prints the plugin's folder). Read it before working with Loom.
+
 ## Slack Templates
 
 KarmaSuite's Slack message templates are files in the `slack-templates` folder of the `ks-karmasuite` plugin (`keel-root ks-karmasuite` prints the plugin's folder):
