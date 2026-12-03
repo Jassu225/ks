@@ -69,6 +69,16 @@ Always use the `/keel:linear` command for any Linear-related operations:
 
 The `linear` CLI is available in `$PATH`. Do not use the Linear API directly or web-scrape linear.app — use the CLI.
 
+### Starting a ticket
+
+Whenever the user asks you to start a ticket (in any session, the master included), bring the ticket into shape as you start it:
+- not In Progress: set it to In Progress;
+- not assigned to the user: assign it to them;
+- not in the current cycle: put it in the current cycle;
+- no estimate: ask the user for one, then set it.
+
+Tell the user what you changed.
+
 ## Slack
 
 Always use the `/keel:slack` command for any Slack-related operations. The `slack` CLI is available in `$PATH`.
