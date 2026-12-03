@@ -19,6 +19,7 @@ by where it is switched on, not by a test inside it.
 | `slack-templates/` | The PR review request and the release announcement, with KarmaSuite's channels: plain files the rules point at |
 | `hooks/hooks.json`, `scripts/quality-*.sh`, `scripts/typecheck.sh` | Format (Prettier) and lint (ESLint) the changed TypeScript files at the end of every turn; `quality-typecheck.sh` type-checks them on request |
 | `scripts/strip-tracked-claude.sh` | Removes the repository's tracked `.claude` files before and after a worktree is made |
+| `bin/ks-update`, `scripts/ks-update.sh` | Brings ks-suite and ks-karmasuite up to date in the checkout and in every worktree; you run it (see "Updating") |
 | `bin/ks-loom-upload`, `bin/ks-loom-title` | Loom uploads: the signed S3 PUT and the video's title from its PR; see "Loom" |
 | `skills/` | `add-page-ai-chat`, `create-report-agent` |
 
@@ -36,6 +37,33 @@ by where it is switched on, not by a test inside it.
   When it is not switched on, a session in KarmaSuite says so in its first
   lines and `keel-setup doctor` warns (`profile:plugin`): until then neither the
   Neon guard nor the format and lint hooks are running.
+
+## Updating
+
+Run **`! ks-update`** in a KarmaSuite session (or `ks-update` in a terminal), in
+the checkout or any of its worktrees, then `/reload-plugins` (or restart) in
+each open session. `--check` only reports.
+
+`claude plugin update` alone isn't enough. Claude Code writes a worktree's own
+local install record (`~/.claude/plugins/installed_plugins.json`) once, at the
+first session there, at that day's version, and nothing moves it afterwards:
+`claude plugin update --scope local` in a worktree updates the checkout's
+record, `claude plugin uninstall` there acts on the checkout's settings, and
+auto-update skips these records. So a worktree keeps loading an old copy.
+`ks-update`:
+
+1. in the checkout, refreshes the `karmasuite` marketplace and runs `claude
+   plugin update <plugin>@karmasuite --scope local` for ks-suite and
+   ks-karmasuite;
+2. backs up `installed_plugins.json` (`.bak-ks-update-<time>` beside it);
+3. sets every worktree record of those plugins level with the checkout's
+   (version, install folder, commit, `auto` on), skipping worktrees whose
+   folder is gone;
+4. prints what changed: plugin, folder, from → to.
+
+It writes `~/.claude/plugins`, which the agents' sandbox blocks, so you run it,
+not an agent. Keel's own plugins get the same from `keel-setup update`.
+`--self-test` checks it against a throwaway checkout, worktree and records.
 
 ## Code review: Greptile
 
