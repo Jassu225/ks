@@ -19,6 +19,7 @@ by where it is switched on, not by a test inside it.
 | `slack-templates/` | The PR review request and the release announcement, with KarmaSuite's channels: plain files the rules point at |
 | `hooks/hooks.json`, `scripts/quality-*.sh`, `scripts/typecheck.sh` | Format (Prettier) and lint (ESLint) the changed TypeScript files at the end of every turn; `quality-typecheck.sh` type-checks them on request |
 | `scripts/strip-tracked-claude.sh` | Removes the repository's tracked `.claude` files before and after a worktree is made |
+| `bin/ks-loom-upload`, `bin/ks-loom-title` | Loom uploads: the signed S3 PUT and the video's title from its PR; see "Loom" |
 | `skills/` | `add-page-ai-chat`, `create-report-agent` |
 
 ## How it is used
@@ -74,9 +75,32 @@ names Loom as a source for context and updates, and tells agents how to use it:
   (`getLoomObjectsContent`), and a temporary MP4 download
   (`getLoomVideoDownloadUrl`).
 - **Upload and rename:** a local video, such as keel-browser test-video's
-  `review.mp4` (`createLoomObjectUpload`, then `publishLoomObject` for the
-  share URL), and its title and description (`updateLoomObjectMetadata`).
-  Visibility stays owner or workspace, never public.
+  `review.mp4`, and its title and description (`updateLoomObjectMetadata`).
+  Visibility stays owner or workspace, never public. An upload is four steps:
+  1. `createLoomObjectUpload` returns an S3 PUT URL and temporary STS
+     credentials.
+  2. The agent writes that result to `upload.json` in the ticket's
+     gitignored workflow folder (Write tool) and runs `ks-loom-upload <video>
+     --upload-json <that file>` (`scripts/loom-upload.py`, on PATH) as its own
+     one-line Bash command: a multi-line command (a heredoc) can stop an
+     auto-mode run on a permission prompt. The helper deletes the file as soon
+     as it has read it, signs the PUT with SigV4 and uploads the video through
+     the sandbox's proxy (no sandbox exclusion needed), then prints the
+     `completionPayload`. `curl --aws-sigv4` can't do this: the object key
+     holds a timestamp with `:`, which S3 signs as `%3A` and curl signs raw
+     (403 SignatureDoesNotMatch).
+  3. `publishLoomObject` with the payload's `keyPath` and `fileName` returns
+     the share URL.
+  4. `updateLoomObjectMetadata` sets the title `ks-loom-title [<PR>]`
+     (`scripts/loom-title.py`) prints: `<ticket ID> - <PR title without its
+     conventional-commit prefix>`, first word capitalised
+     (`fix(expense-actuals): (KAR-13587) render ENA rows…` →
+     `KAR-13587 - Render ENA rows…`). The PR's title, not Linear's: a ticket
+     can have several PRs, each with its own video.
+
+  Loom drops MP4 chapter markers, so wherever a Loom link is posted, the
+  test-video chapters go beside it as start times. `--self-test` on either
+  helper checks it (the signer against AWS's published SigV4 examples).
 - **Only when asked:** sharing with people, comments, and changes to videos the
   agent didn't upload.
 
