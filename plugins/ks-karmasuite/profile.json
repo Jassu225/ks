@@ -66,6 +66,13 @@
         "status"
       ],
       "use": "Every pull request gets a Vercel preview deployment. Use the Vercel MCP server to find a branch's preview and its build state."
+    },
+    {
+      "name": "loom",
+      "can": [
+        "context"
+      ],
+      "use": "Bug reports and walkthroughs are often Loom videos. Use the plugin's Atlassian MCP server (`atlassian`): `getLoomObjectsContent` with the share URL gives a video's transcript and metadata; to see what was on screen, `getLoomVideoDownloadUrl` gives an MP4 to download and watch. Read only: never upload, share, comment on or change a Loom."
     }
   ],
   "review": {

@@ -10,10 +10,10 @@ by where it is switched on, not by a test inside it.
 
 | Part | What it holds |
 |---|---|
-| `profile.json` | What the `keel` plugin reads: the project it is for (its remote), its worktree folder, copies and setup, its rules files, its sources (Linear, Slack, Grain, Vercel), its knowledge base and its review loop (`review.loop`: `greploop`). Also the Neon guard's data (`neon`) |
+| `profile.json` | What the `keel` plugin reads: the project it is for (its remote), its worktree folder, copies and setup, its rules files, its sources (Linear, Slack, Grain, Vercel, Loom), its knowledge base and its review loop (`review.loop`: `greploop`). Also the Neon guard's data (`neon`) |
 | `rules/karmasuite.md` | KarmaSuite's rules: coding conventions, Linear and Slack use, where the Slack templates are, how to deploy. Named in `profile.json` (`rules`), so the `keel` plugin adds them to a session's context in the KarmaSuite checkout and its worktrees |
 | `rules/neon.md`, `scripts/session-rules.sh` | Which Neon connection to use, and how. The plugin's own SessionStart hook adds it to every session the plugin is switched on in, with the connections and the guard it describes |
-| `.mcp.json` | The two Neon connections: `neon` (can write) and `neon-ro` (`?readonly=true`: Neon removes every write tool and runs SQL read-only) |
+| `.mcp.json` | The two Neon connections: `neon` (can write) and `neon-ro` (`?readonly=true`: Neon removes every write tool and runs SQL read-only); and `atlassian`, Atlassian's MCP server, for Loom videos (see "Loom") |
 | `hooks/hooks.json`, `scripts/protect-neon-branch.sh` | The Neon guard: before a Neon MCP tool call, denies one that touches the protected (production) branch, unless it comes through the plugin's read-only connection; see "Neon: two connections and the guard" |
 | `commands/deploy.md`, `scripts/pre-deploy.sh`, `scripts/deploy.sh` | `/ks-karmasuite:deploy`: list the commits in `main` not yet in `live`, post them, pull `main` into `live` and push. The scripts act on the main checkout of the repository the session is in |
 | `slack-templates/` | The PR review request and the release announcement, with KarmaSuite's channels: plain files the rules point at |
@@ -59,6 +59,23 @@ Global, because auto-mode works in ticket worktrees: a project install puts the
 skill in the checkout's untracked `.claude/skills`, which a worktree does not
 get. `npx skills update` brings Greptile's updates. `gh` must be signed in
 (`gh auth login`).
+
+## Loom
+
+Bug reports and walkthroughs often come as Loom videos. `.mcp.json` brings
+Atlassian's MCP server (`atlassian`, `https://mcp.atlassian.com/v2/mcp`), which
+carries Loom's tools: a video's transcript, metadata and action items by its
+share URL (`getLoomObjectsContent`), and a temporary MP4 download
+(`getLoomVideoDownloadUrl`). `profile.json` names Loom as a context source and
+tells agents to only read.
+
+- **Sign in once:** `/mcp`, pick `plugin:ks-karmasuite:atlassian`, sign in
+  with your Atlassian account, choose the site linked to KarmaSuite's Loom
+  workspace and approve Loom's permissions. A Loom workspace not linked to an
+  Atlassian Cloud site doesn't show up there.
+- It sees only the videos your Loom account can see.
+- The same server also carries Atlassian's other tools (Jira, Confluence);
+  KarmaSuite's tickets stay in Linear.
 
 ## Format, lint and type check
 
