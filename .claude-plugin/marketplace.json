@@ -25,7 +25,7 @@
       "name": "ks-karmasuite",
       "source": "./plugins/ks-karmasuite",
       "description": "KarmaSuite's project profile for the keel workflow: its format, lint, type-check and worktree commands, its coding rules, its skills, its two Neon connections and the guard that keeps production read-only",
-      "version": "0.9.1",
+      "version": "0.9.2",
       "author": {
         "name": "Jaswanth Sai Sattenapalli"
       },
@@ -39,7 +39,7 @@
       "name": "ks-master",
       "source": "./plugins/ks-master",
       "description": "KarmaSuite's own skills for its keel master session (karmasuite-master): reviewing a pull request from its Slack review request. Loaded by the master's launcher (profile field master.plugins) for that session only; never install it",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": {
         "name": "Jaswanth Sai Sattenapalli"
       },

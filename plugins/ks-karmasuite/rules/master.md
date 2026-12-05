@@ -12,9 +12,10 @@ session reads it.
   run `/ks-master:pr-review <link>` (the `ks-master` plugin, loaded for this
   session only). Don't review the PR in this session yourself: the skill has a
   cloud session do it.
-- Running that skill is the user's request for two reactions on that one
-  message: 👀 when the review starts and ✅ when the PR is approved. It allows
-  no other Slack reaction, reply or message.
+- Running that skill is the user's request for the reactions on that one
+  message: 👀 while the review runs, then ✅ in its place once the PR is
+  approved (the 👀 removed). It allows no other Slack reaction, reply or
+  message.
 - The review always approves the PR, and comments its P0 and P-critical
   findings on it. Don't hold back or undo an approval because of findings.
 - Each review runs in its own window of this tmux session (`pr-<number>`), so

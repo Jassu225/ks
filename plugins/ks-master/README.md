@@ -24,10 +24,10 @@ in `karmasuite-master` before doing anything.
 
 | Skill | What it does |
 |---|---|
-| `/ks-master:pr-review <Slack link>` | From a review request in the PR review channel: 👀 on the message, a cloud Claude Code session that runs `/code-review high` on the PR, comments its P0 and P-critical findings and approves it, the master watching the PR with `gh` until the approval lands, then ✅ on the message |
+| `/ks-master:pr-review <Slack link>` | From a review request in the PR review channel: 👀 on the message, a cloud Claude Code session that runs `/code-review high` on the PR, comments its P0 and P-critical findings and approves it, the master watching the PR with `gh` until the approval lands, then ✅ on the message and the 👀 removed |
 
-Running the skill is the user's request for those two reactions on that one
-message, which the master's rules otherwise forbid.
+Running the skill is the user's request for those reactions (and removing the
+👀) on that one message, which the master's rules otherwise forbid.
 
 The cloud session is started with `claude --cloud` in a new window of the
 master's tmux session, since `--cloud` needs an interactive terminal. The

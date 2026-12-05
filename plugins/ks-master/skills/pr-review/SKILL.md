@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Review a KarmaSuite pull request from its Slack review request. Given the Slack link to a review request in the PR review channel, marks it 👀, has a cloud Claude Code session run /code-review at high effort on the PR, comment its P0 and P-critical findings and approve the PR, then marks the Slack message ✅. Use when the user hands the master a PR review request link to review.
+description: Review a KarmaSuite pull request from its Slack review request. Given the Slack link to a review request in the PR review channel, marks it 👀, has a cloud Claude Code session run /code-review at high effort on the PR, comment its P0 and P-critical findings and approve the PR, then swaps the Slack message's 👀 for ✅. Use when the user hands the master a PR review request link to review.
 argument-hint: <Slack link to the review request>
 ---
 
@@ -9,9 +9,10 @@ argument-hint: <Slack link to the review request>
 Input: `$ARGUMENTS`, a Slack link to a PR review request, such as
 `https://karmasuite.slack.com/archives/C051A3TSM5K/p1796295212744549`.
 
-**Running this skill is the user's request for two Slack reactions on that one
-message:** 👀 (`eyes`) when the review starts and ✅ (`white_check_mark`) when it
-is done. It allows nothing else in Slack: no replies, no other messages.
+**Running this skill is the user's request for the Slack reactions on that one
+message:** 👀 (`eyes`) while the review runs, replaced by ✅ (`white_check_mark`)
+when it is done (the 👀 is removed then). It allows nothing else in Slack: no
+replies, no other messages.
 
 ## 1. Check where it runs, and read the request
 
@@ -91,7 +92,9 @@ without the approval: tell the user (with the cloud session's link), leave
 
 ## 5. Mark it done
 
-1. `slack reaction add C051A3TSM5K <ts> white_check_mark`.
+1. `slack reaction add C051A3TSM5K <ts> white_check_mark`, then
+   `slack reaction remove C051A3TSM5K <ts> eyes` (a `no_reaction` answer is
+   fine).
 2. Tell the user, in one short message: the PR, how many P0 and P-critical
    findings were commented (count the approver's review comments since the
    start: `gh api repos/karmasuite/karmasuite/pulls/<number>/comments`), the
