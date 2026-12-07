@@ -14,6 +14,10 @@ Greptile reviews every PR. Its review loop is the `greploop` skill (`review.loop
 
 Do not run ESLint or Prettier manually — hooks handle formatting and linting automatically on every Stop and SubagentStop event. Type checking is not a hook (it was too heavy to run on every stop): run `quality-typecheck.sh` (on `PATH`; it checks only the changed files) once per phase during phase verification, not after every edit. Tests must also be run explicitly during phase verification.
 
+## Testing
+
+When you test a change (a phase's checks, the P0 tests on video), test with the orgs and cases the work's sources name, if any do: the Linear ticket, a Slack thread, a Grain call. When a Loom video shows the problem, take the org, the page and the steps from the Loom itself (what it shows and says), not from a summary of it; how to read a Loom is in the "Loom" section below. Choose the data yourself only when no source names any.
+
 ## Conventions
 
 - Prisma: Alphabetically ordered attributes, `@map("snake_case")`
