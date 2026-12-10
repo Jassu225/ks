@@ -63,7 +63,7 @@ Which Neon connection to use, and how, is in this plugin's `rules/neon.md`. The 
 
 ## Linear Operations
 
-Always use the `/keel:linear` command for any Linear-related operations:
+Always use the `/keel-linear:linear` command for any Linear-related operations:
 - Reading tickets/issues (e.g., KAR-XXX)
 - Listing project issues or checking project status
 - Creating or updating issues
@@ -85,7 +85,7 @@ Tell the user what you changed.
 
 ## Slack
 
-Always use the `/keel:slack` command for any Slack-related operations. The `slack` CLI is available in `$PATH`.
+Always use the `/keel-slack:slack` command for any Slack-related operations. The `slack` CLI is available in `$PATH`.
 
 When a message should mention or address someone (e.g., "ask John…", "tell Sarah…") or a team ("ask the engineers…"), write the plain handle — `@john`, `@engineers` — in the message text. `slack message send` / `reply` / `update` encode handles into real mentions (`<@U…>` for users, `<!subteam^S…|@handle>` for user groups, `<!here>`/`<!channel>`/`<!everyone>` for the broadcast ones), so no manual ID lookup is needed. Confirm the handle exists first with `slack user info <name>` or `slack usergroup info <name>` — an unresolvable handle is silently left as literal text and notifies nobody. Handles inside `--blocks` JSON are NOT encoded; write `<@U…>` there yourself.
 

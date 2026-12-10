@@ -43,7 +43,7 @@
       ],
       "recognises": "^([A-Za-z]+-[0-9]+|https://linear\\.app/[^/]+/issue/[A-Za-z]+-[0-9]+(/.*)?)$",
       "start": "keel-start-ticket",
-      "use": "Units of work are Linear tickets (team KAR). Use /keel:linear, which drives the `linear` CLI: `linear issue get <id>` for a ticket and its comments, status changes when a phase starts or a PR opens, comments for updates. A PR closes its ticket with \"Closes KAR-<n>\"."
+      "use": "Units of work are Linear tickets (team KAR). Use /keel-linear:linear, which drives the `linear` CLI: `linear issue get <id>` for a ticket and its comments, status changes when a phase starts or a PR opens, comments for updates. A PR closes its ticket with \"Closes KAR-<n>\"."
     },
     {
       "name": "slack",
@@ -51,14 +51,14 @@
         "context",
         "updates"
       ],
-      "use": "Discussion is in Slack. Use /keel:slack, which drives the `slack` CLI: read a ticket's thread for context; post the PR review request and the release note from KarmaSuite's templates (its rules say where they are), to the channel each template names, after the user confirms the message."
+      "use": "Discussion is in Slack. Use /keel-slack:slack, which drives the `slack` CLI: read a ticket's thread for context; post the PR review request and the release note from KarmaSuite's templates (its rules say where they are), to the channel each template names, after the user confirms the message."
     },
     {
       "name": "grain",
       "can": [
         "context"
       ],
-      "use": "Customer and team calls are recorded in Grain. Use the `grain` CLI for transcripts and summaries; to see what was on screen, delegate to the keel:grain-recording-watcher agent."
+      "use": "Customer and team calls are recorded in Grain. Use the `grain` CLI for transcripts and summaries; to see what was on screen, delegate to the keel-grain:grain-recording-watcher agent."
     },
     {
       "name": "vercel",
