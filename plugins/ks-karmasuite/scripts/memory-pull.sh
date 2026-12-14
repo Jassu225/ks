@@ -22,7 +22,7 @@ case "$DIR" in
   '$HOME/'*) DIR="$HOME/${DIR#'$HOME/'}" ;;
   '${HOME}/'*) DIR="$HOME/${DIR#'${HOME}/'}" ;;
 esac
-[ -d "$DIR/.git" ] || fail "memory-pull: $DIR is not a git clone (keel-setup memory init <repo URL>)"
+[ -d "$DIR/.git" ] || fail "memory-pull: $DIR is not a git clone (keel setup memory init <repo URL>)"
 cd "$DIR" || fail "memory-pull: cannot enter $DIR"
 
 TRIGGER=$(printf '%s' "$INPUT" | jq -r '.trigger // empty' 2>/dev/null)

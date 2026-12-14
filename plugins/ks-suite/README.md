@@ -14,5 +14,5 @@ claude plugin install --scope local ks-suite@karmasuite
 # then, in Claude: /keel:setup
 ```
 
-`keel-master` is an on-demand plugin and is never installed: `claude-keel-master`
+`keel-master` is an on-demand plugin and is never installed: `keel master start`
 loads it for its own session only.

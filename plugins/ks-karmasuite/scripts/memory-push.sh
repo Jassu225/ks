@@ -22,7 +22,7 @@ case "$DIR" in
   '$HOME/'*) DIR="$HOME/${DIR#'$HOME/'}" ;;
   '${HOME}/'*) DIR="$HOME/${DIR#'${HOME}/'}" ;;
 esac
-[ -d "$DIR/.git" ] || fail "memory-push: $DIR is not a git clone (keel-setup memory init <repo URL>)"
+[ -d "$DIR/.git" ] || fail "memory-push: $DIR is not a git clone (keel setup memory init <repo URL>)"
 cd "$DIR" || fail "memory-push: cannot enter $DIR"
 
 LABEL=$(printf '%s' "$INPUT" | jq -r '.device.label // "device"' 2>/dev/null)

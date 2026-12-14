@@ -27,7 +27,7 @@ by where it is switched on, not by a test inside it.
 ## How it is used
 
 - **The profile** is read by the `keel` plugin's scripts, for a project on this
-  Mac's list (`keel-project add`) whose remote it names. That needs no install:
+  Mac's list (`keel project add`) whose remote it names. That needs no install:
   `keel` finds this folder beside itself, or in any known marketplace's copy of
   its repo (this one's: karmasuite).
 - **Everything else** (format and lint, the Neon guard, the
@@ -36,7 +36,7 @@ by where it is switched on, not by a test inside it.
   the KarmaSuite checkout. `ks-suite` depends on it, so
   `claude plugin update ks-suite@karmasuite` and `/reload-plugins` bring it in.
   When it is not switched on, a session in KarmaSuite says so in its first
-  lines and `keel-setup doctor` warns (`profile:plugin`): until then neither the
+  lines and `keel setup doctor` warns (`profile:plugin`): until then neither the
   Neon guard nor the format and lint hooks are running.
 
 ## Updating
@@ -63,7 +63,7 @@ auto-update skips these records. So a worktree keeps loading an old copy.
 4. prints what changed: plugin, folder, from → to.
 
 It writes `~/.claude/plugins`, which the agents' sandbox blocks, so you run it,
-not an agent. Keel's own plugins get the same from `keel-setup update`.
+not an agent. Keel's own plugins get the same from `keel setup update`.
 `--self-test` checks it against a throwaway checkout, worktree and records.
 
 ## Code review: Greptile

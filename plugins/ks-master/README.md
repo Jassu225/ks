@@ -9,7 +9,7 @@ Nothing in it is meant for any other session.
 "master": { "plugins": ["ks-master"] }
 ```
 
-keel's master launcher (`claude-keel-master`) reads that field and loads each
+keel's master launcher (`keel master start`) reads that field and loads each
 plugin it lists for the master's session only (`--plugin-dir`, from this
 marketplace's copy of the repo, switched on for that session). Keel holds no
 KarmaSuite name: it only knows that a profile may list extra master plugins.

@@ -93,11 +93,11 @@ Always show the user the full message and target channel, and get explicit confi
 
 ## Loom
 
-How to read, upload and rename Loom videos (KarmaSuite's steps and helpers) is in the "Loom" section of the `ks-karmasuite` plugin's `README.md` (`keel-root ks-karmasuite` prints the plugin's folder). Read it before working with Loom.
+How to read, upload and rename Loom videos (KarmaSuite's steps and helpers) is in the "Loom" section of the `ks-karmasuite` plugin's `README.md` (`keel root ks-karmasuite` prints the plugin's folder). Read it before working with Loom.
 
 ## Slack Templates
 
-KarmaSuite's Slack message templates are files in the `slack-templates` folder of the `ks-karmasuite` plugin (`keel-root ks-karmasuite` prints the plugin's folder):
+KarmaSuite's Slack message templates are files in the `slack-templates` folder of the `ks-karmasuite` plugin (`keel root ks-karmasuite` prints the plugin's folder):
 
 - `pr-review-request.md`: asking the team to review a pull request.
 - `release-announcement.md`: announcing a release.
