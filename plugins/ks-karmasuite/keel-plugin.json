@@ -1,5 +1,7 @@
 {
   "masterPlugins": ["ks-master"],
+  "autoUpdate": true,
+  "requires": { "keel-board": ">=0.25.0" },
   "events": {
     "worktree-setup": {
       "before": "scripts/strip-tracked-claude.sh",
