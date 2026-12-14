@@ -9,7 +9,7 @@
   "jobs": [
     {
       "name": "memory-push",
-      "enabled": false,
+      "enabled": true,
       "run": "scripts/memory-push.sh",
       "lock": "memory",
       "timeout": "2m",
@@ -25,7 +25,7 @@
     },
     {
       "name": "memory-pull",
-      "enabled": false,
+      "enabled": true,
       "run": "scripts/memory-pull.sh",
       "lock": "memory",
       "timeout": "2m",
