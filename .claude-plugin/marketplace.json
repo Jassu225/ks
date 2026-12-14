@@ -24,8 +24,8 @@
     {
       "name": "ks-karmasuite",
       "source": "./plugins/ks-karmasuite",
-      "description": "KarmaSuite's project profile for the keel workflow: its format, lint, type-check and worktree commands, its coding rules, its skills, its two Neon connections and the guard that keeps production read-only",
-      "version": "0.10.1",
+      "description": "KarmaSuite's project plugin for the keel workflow: its worktree setup and shared-memory jobs (keel-plugin.json), its coding and source rules, its skills, its two Neon connections and the guard that keeps production read-only",
+      "version": "0.11.0",
       "author": {
         "name": "Jaswanth Sai Sattenapalli"
       },

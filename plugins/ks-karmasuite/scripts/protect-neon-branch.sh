@@ -5,7 +5,8 @@
 # (production) database branch, and lets it be READ only through a Neon
 # connection that Neon itself keeps read-only.
 #
-# What it protects is data, in this plugin's profile.json under `neon`:
+# What it protects is data, in this plugin's neon.json (the file is the object;
+# while neon.json is missing, profile.json's `neon` is read instead):
 #   protected_branches   branch ids (br-…)
 #   protected_computes   compute ids (ep-…) of those branches
 #   protected_projects   project ids those branches live in
@@ -54,9 +55,10 @@
 #      then picks one itself (the project's default branch; for a snapshot, its
 #      source branch), and that may be production, with no id in the call for
 #      rule 1 to see. Likewise one of `project_tools` that names no project.
-#   4. this plugin's profile.json cannot be read (missing, not JSON, or its
-#      `neon` is not an object). A bad edit of that file must not take the guard
-#      away without a word.
+#   4. this plugin's neon.json cannot be read (not JSON, or not an object); when
+#      neon.json is missing, profile.json's `neon` is read, and that cannot be
+#      read either (missing, not JSON, or its `neon` is not an object). A bad
+#      edit of that file must not take the guard away without a word.
 # Every rule applies wherever this plugin is switched on, in any folder, to
 # every Neon connection: where the plugin is loaded, its two connections are
 # loaded with it, and so is this guard, whole.
@@ -77,7 +79,7 @@
 #     connection, on production, `SHOW transaction_read_only` answers `on`;
 #   - a connection added by hand under the very name Claude Code gives this
 #     plugin's read-only one (plugin_<this plugin>_<server>) would pass for it;
-#   - a compute or a project is protected only once its id is in profile.json;
+#   - a compute or a project is protected only once its id is in neon.json;
 #   - `api_tools` (call_api) can send any request to Neon's API: only requests
 #     that name something protected are stopped here. A request about another
 #     branch passes.
@@ -107,18 +109,27 @@ SERVER="${REST%__*}"
 TOOL="${REST##*__}"
 case "$(printf '%s' "$SERVER" | tr '[:upper:]' '[:lower:]')" in (*neon*) ;; (*) exit 0 ;; esac
 
-# 4. no readable profile: nothing says what to protect, so nothing passes.
-# The same for a `neon` that is there but is not an object ("neon": "oops"): it
-# names no branch, and reading it as "nothing to protect" would be the silent
-# loss this rule is against. No `neon` at all (or null) is a plain "nothing to
-# protect".
-CONFIG=$(jq -c '
-  if type != "object" then error("not an object")
-  elif .neon == null then {}
-  elif (.neon | type) == "object" then .neon
-  else error("neon is not an object") end
-' "$PLUGIN/profile.json" 2>/dev/null) \
-  || deny "Blocked: the Neon guard cannot read its settings ($PLUGIN/profile.json is missing, is not valid JSON, or its \"neon\" value is not an object), so it does not know which branches are protected. Tell the user; fix that file to use Neon's tools again."
+# 4. no readable settings: nothing says what to protect, so nothing passes.
+# neon.json (the object itself) is read first; only when the file does not exist
+# is profile.json's `neon` read (the older place). A neon.json that is there but
+# broken is never skipped for the older file. A `neon` that is there but is not
+# an object ("neon": "oops") names no branch, and reading it as "nothing to
+# protect" would be the silent loss this rule is against. No `neon` at all (or
+# null) in profile.json is a plain "nothing to protect".
+if [ -e "$PLUGIN/neon.json" ]; then
+  NEON_SRC="$PLUGIN/neon.json"
+  CONFIG=$(jq -c 'if type == "object" then . else error("not an object") end' "$NEON_SRC" 2>/dev/null) \
+    || deny "Blocked: the Neon guard cannot read its settings ($NEON_SRC is not valid JSON or is not an object), so it does not know which branches are protected. Tell the user; fix that file to use Neon's tools again."
+else
+  NEON_SRC="$PLUGIN/profile.json"
+  CONFIG=$(jq -c '
+    if type != "object" then error("not an object")
+    elif .neon == null then {}
+    elif (.neon | type) == "object" then .neon
+    else error("neon is not an object") end
+  ' "$NEON_SRC" 2>/dev/null) \
+    || deny "Blocked: the Neon guard cannot read its settings ($PLUGIN/neon.json and $PLUGIN/profile.json are missing, or profile.json is not valid JSON or its \"neon\" value is not an object), so it does not know which branches are protected. Tell the user; add neon.json to use Neon's tools again."
+fi
 
 # jq definitions shared by the checks below.
 #   ids:      a list written as one text is one entry (not a silent "protect

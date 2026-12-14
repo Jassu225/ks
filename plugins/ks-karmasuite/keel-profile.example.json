@@ -1,0 +1,42 @@
+{
+  "ticketPrefixes": ["KAR"],
+  "worktree": {
+    "dir": "../karmasuite-worktree",
+    "ticket_names": true,
+    "copy": [
+      "apps/www/.env",
+      "packages/prisma/.env",
+      "thoughts",
+      "CLAUDE.local.md",
+      ".mcp.json",
+      "hack",
+      ".scripts"
+    ]
+  },
+  "rules": [
+    "ks-karmasuite:rules/karmasuite.md",
+    "ks-karmasuite:rules/sources/linear.md",
+    "ks-karmasuite:rules/sources/slack.md",
+    "ks-karmasuite:rules/sources/grain.md",
+    "ks-karmasuite:rules/sources/vercel.md",
+    "ks-karmasuite:rules/sources/loom.md"
+  ],
+  "sources": [
+    {
+      "name": "linear",
+      "can": ["start", "context", "status", "updates"],
+      "recognises": "^([A-Za-z]+-[0-9]+|https://linear\\.app/[^/]+/issue/[A-Za-z]+-[0-9]+(/.*)?)$",
+      "start": "keel:start-ticket"
+    },
+    { "name": "slack", "can": ["context", "updates"] },
+    { "name": "grain", "can": ["context"] },
+    { "name": "vercel", "can": ["status"] },
+    { "name": "loom", "can": ["context", "updates"] }
+  ],
+  "master": {
+    "plugins": ["ks-master"],
+    "rules": ["ks-karmasuite:rules/master.md"]
+  },
+  "review": { "loop": "greploop", "rerequest": "@greptileai" },
+  "knowledge": { "path": "~/git/ks-docs" }
+}

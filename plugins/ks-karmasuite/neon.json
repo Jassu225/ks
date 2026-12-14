@@ -1,0 +1,41 @@
+{
+  "protected_branches": [
+    "br-round-breeze-217777"
+  ],
+  "protected_computes": [
+    "ep-young-night-859618"
+  ],
+  "protected_projects": [
+    "shiny-king-488253"
+  ],
+  "project_tools": [
+    "update_project",
+    "delete_project",
+    "set_default_branch"
+  ],
+  "copy_from": [
+    {
+      "tool": "create_branch",
+      "argument": "parent_id"
+    }
+  ],
+  "api_tools": [
+    "call_api"
+  ],
+  "require_branch": [
+    "run_sql",
+    "run_sql_transaction",
+    "explain_sql_statement",
+    "describe_table_schema",
+    "get_database_tables",
+    "inspect_database",
+    "list_slow_queries",
+    "get_connection_string",
+    "get_neon_auth_config",
+    "complete_query_tuning",
+    {
+      "tool": "restore_snapshot",
+      "argument": "target_branch_id"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "masterPlugins": ["ks-master"],
+  "events": {
+    "worktree-setup": {
+      "before": "scripts/strip-tracked-claude.sh",
+      "after": "scripts/worktree-setup.sh"
+    }
+  },
+  "jobs": [
+    {
+      "name": "memory-push",
+      "enabled": false,
+      "run": "scripts/memory-push.sh",
+      "lock": "memory",
+      "timeout": "2m",
+      "retry": "2m",
+      "on": {
+        "start": true,
+        "watch": {
+          "paths": ["{plugins.ks-karmasuite.memory.dir}"],
+          "ignore": [".git/", ".DS_Store"],
+          "quiet": "2m"
+        }
+      }
+    },
+    {
+      "name": "memory-pull",
+      "enabled": false,
+      "run": "scripts/memory-pull.sh",
+      "lock": "memory",
+      "timeout": "2m",
+      "retry": "2m",
+      "on": { "start": true, "peer": "memory-push" }
+    }
+  ]
+}
