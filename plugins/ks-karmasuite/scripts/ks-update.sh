@@ -1,5 +1,5 @@
 #!/bin/bash
-# ks-update: bring KarmaSuite's plugins (ks-suite, ks-karmasuite, from
+# ks-update: bring KarmaSuite's plugins (ks-karmasuite, from
 # marketplace karmasuite) up to date in the KarmaSuite checkout AND in every
 # one of its worktrees.
 #
@@ -41,7 +41,7 @@
 set -uo pipefail
 
 MARKETPLACE=karmasuite
-PLUGINS=(ks-suite ks-karmasuite)
+PLUGINS=(ks-karmasuite)
 
 plugins_dir() { printf '%s' "${KS_UPDATE_PLUGINS_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins}"; }
 ip_file() { printf '%s/installed_plugins.json' "$(plugins_dir)"; }
@@ -187,7 +187,7 @@ self_test() {
   git init -q "$main" && git -C "$main" commit -q --allow-empty -m init &&
     git -C "$main" worktree add -q "$wt" -b kar-1 || { say "self-test: git setup failed"; return 1; }
   main="$(cd "$main" && pwd -P)"; wt="$(cd "$wt" && pwd -P)"
-  mkdir -p "$t/plugins/cache/karmasuite/ks-karmasuite/0.5.0" "$t/plugins/cache/karmasuite/ks-suite/1.3.0"
+  mkdir -p "$t/plugins/cache/karmasuite/ks-karmasuite/0.5.0"
   f="$t/plugins/installed_plugins.json"
   jq -n --arg m "$main" --arg w "$wt" --arg g "$gone" --arg c "$t/plugins/cache/karmasuite" '{version: 2, plugins: {
     "ks-karmasuite@karmasuite": [
@@ -195,9 +195,6 @@ self_test() {
       {scope: "local", projectPath: $w, installPath: "\($c)/ks-karmasuite/0.1.2", version: "0.1.2", gitCommitSha: "old"},
       {scope: "local", projectPath: $g, installPath: "\($c)/ks-karmasuite/0.1.2", version: "0.1.2", gitCommitSha: "old"},
       {scope: "local", projectPath: "/elsewhere", installPath: "x", version: "0.0.1"}],
-    "ks-suite@karmasuite": [
-      {scope: "local", projectPath: $m, installPath: "\($c)/ks-suite/1.3.0", version: "1.3.0", gitCommitSha: "s"},
-      {scope: "local", projectPath: "\($w)/", installPath: "\($c)/ks-suite/1.3.0", version: "1.3.0", gitCommitSha: "s"}],
     "keel@keel": [{scope: "local", projectPath: $w, version: "1.0.0"}]}}' >"$f"
   local out before
   before="$(shasum "$f")"

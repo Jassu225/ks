@@ -4,28 +4,14 @@
     "name": "Jaswanth Sai Sattenapalli"
   },
   "metadata": {
-    "description": "KarmaSuite's own Claude Code plugins: its project profile for Keel, and a bundle that installs Keel with it"
+    "description": "KarmaSuite's own Claude Code plugins: its project profile for Keel, and its master session's skills"
   },
   "plugins": [
-    {
-      "name": "ks-suite",
-      "source": "./plugins/ks-suite",
-      "description": "Installs the KarmaSuite set in one go: keel (workflows), keel-linear, keel-slack and keel-grain (the linear, slack and grain CLIs), keel-board (session board), keel-browser (browser testing), keel-messaging (messages between sessions of Claude Code and Codex) and ks-karmasuite (KarmaSuite's project profile). keel-master is loaded per session by its launcher.",
-      "version": "1.4.2",
-      "author": {
-        "name": "Jaswanth Sai Sattenapalli"
-      },
-      "repository": "https://github.com/karmasuite/ks",
-      "keywords": [
-        "karmasuite",
-        "bundle"
-      ]
-    },
     {
       "name": "ks-karmasuite",
       "source": "./plugins/ks-karmasuite",
       "description": "KarmaSuite's project plugin for the keel workflow: its worktree setup and shared-memory jobs (keel-plugin.json), its coding and source rules, its skills, its two Neon connections and the guard that keeps production read-only",
-      "version": "0.11.5",
+      "version": "0.11.6",
       "author": {
         "name": "Jaswanth Sai Sattenapalli"
       },

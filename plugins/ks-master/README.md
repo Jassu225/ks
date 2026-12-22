@@ -15,7 +15,7 @@ marketplace's copy of the repo, switched on for that session). Keel holds no
 KarmaSuite name: it only knows that a profile may list extra master plugins.
 
 **Never install it** (`claude plugin install ks-master@karmasuite`), and keep it
-out of the ks-suite bundle: an installed copy, even switched off, stops the
+off KarmaSuite's plugin list: an installed copy, even switched off, stops the
 launcher's copy loading. `"defaultEnabled": false` keeps it off anywhere it is
 loaded without the launcher switching it on. Its skill also checks that it runs
 in `karmasuite-master` before doing anything.

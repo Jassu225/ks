@@ -5,17 +5,35 @@ KarmaSuite's own plugins, on top of [Keel](https://github.com/Jassu225/keel)
 `karmasuite`:
 
 - **`ks-karmasuite`**: KarmaSuite's project profile for Keel: its remote, worktree recipe, rules, sources and knowledge base (`profile.json`), its format, lint and type-check hooks, its skills, the deploy command, the Slack templates, its two Neon connections and the guard that keeps production read-only. See `plugins/ks-karmasuite/README.md`.
-- **`ks-suite`**: a bundle that installs `keel@keel`, `keel-board@keel` and `ks-karmasuite` in one go. See `plugins/ks-suite/README.md`.
+- **`ks-master`**: skills for KarmaSuite's keel master session only, loaded by its launcher and never installed. See `plugins/ks-master/README.md`.
 
 ## Install
 
-In the KarmaSuite checkout (per project, never user-wide):
+On a new Mac, clone Keel anywhere and run its `init`:
 
 ```bash
-claude plugin marketplace add https://github.com/Jassu225/keel        # first: Claude does not add it by itself
-claude plugin marketplace add https://github.com/karmasuite/ks
-claude plugin install --scope local ks-suite@karmasuite
-# then, in Claude: /keel:setup
+git clone https://github.com/Jassu225/keel
+keel/plugins/keel/init
+```
+
+It asks for the keel-board board to join, then for your projects: give it the
+KarmaSuite checkout. The board brings KarmaSuite's plugin list with it, and
+`keel setup sync` installs what the list names and switches it on in that
+checkout only.
+
+Which plugins KarmaSuite uses is that list, shared by every Mac:
+
+```bash
+keel project plugins list          # in the KarmaSuite checkout
+```
+
+With no shared board, or none that knows KarmaSuite yet, make the list yourself,
+in the checkout:
+
+```bash
+for p in board browser grain linear messaging slack; do keel project plugins add keel-$p@keel; done
+keel project plugins add ks-karmasuite@karmasuite --from https://github.com/karmasuite/ks
+keel setup sync
 ```
 
 Moving a Mac from the old KS plugins (`ks`, `ks-flow`): see Keel's
