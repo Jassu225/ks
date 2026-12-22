@@ -18,6 +18,6 @@ session reads it.
   message.
 - The review always approves the PR, and comments its P0 and P-critical
   findings on it. Don't hold back or undo an approval because of findings.
-- Each review runs in its own window of this tmux session (`pr-<number>`), so
+- Each review runs in its own window, so
   several can run at once. One that never approved keeps its 👀; tell the user
   and leave it.

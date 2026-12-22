@@ -29,8 +29,8 @@ in `karmasuite-master` before doing anything.
 Running the skill is the user's request for those reactions (and removing the
 👀) on that one message, which the master's rules otherwise forbid.
 
-The cloud session is started with `claude --cloud` in a new window of the
-master's tmux session, since `--cloud` needs an interactive terminal. The
+The cloud session is started with `claude --cloud` in a window of its own
+(`keel session start --dir`), since `--cloud` needs a terminal. The
 master doesn't wait for a message from it (a cloud session can message back
 only while Remote Control is connected there): it watches the PR's reviews
 instead, every 2 minutes for up to an hour.

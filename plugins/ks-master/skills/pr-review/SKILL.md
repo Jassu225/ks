@@ -36,24 +36,22 @@ fine.
 
 ## 3. Start the cloud review
 
-`claude --cloud` needs an interactive terminal, so it runs in a new window of
-the master's own tmux session.
+`claude --cloud` needs a terminal, so it starts in a window of its own.
 
 1. Note the time: `date -u +%Y-%m-%dT%H:%M:%SZ` (the start, for step 4).
 2. Session name: `<ticket> PR <number> review` (no ticket: `PR <number> review`).
-3. Write this script with the Write tool to
-   `$TMPDIR/pr-review-<number>.sh` (`echo "$TMPDIR"` first; the path must be
-   absolute), with the task below filled in:
+3. The checkout: `git rev-parse --show-toplevel` in the master's folder.
+4. Start it, as one Bash call with nothing before or after it, the task in
+   single quotes (so it must hold no `'`):
 
-   ```sh
-   cd "<the main KarmaSuite checkout: git rev-parse --show-toplevel in the master's folder>"
-   exec claude --cloud "<task>" -n "<session name>"
+   ```
+   keel session start --dir <checkout> --app claude -- -n "<session name>" --cloud '<task>'
    ```
 
    The task, word for word except the placeholders:
 
    > Review pull request #<number> in karmasuite/karmasuite (<PR URL>).
-   > 1. Check out the PR's branch (`<headRefName>`) and run `/code-review high` on it.
+   > 1. Check out its branch (`<headRefName>`) and run `/code-review high` on it.
    > 2. Comment every P0 and P-critical finding on the PR as an inline review
    >    comment on the line it is about: what is wrong and the fix, in a few
    >    sentences each.
@@ -61,17 +59,11 @@ the master's own tmux session.
    >    commented (or "No P0 or P-critical findings.").
    > 4. Change no code: no commits, no pushes. Do not merge.
    > 5. When done, reply with the PR link, the number of findings you
-   >    commented and the approval's state.
+   >    commented and the state of the approval.
 
-4. Start it, as one Bash call:
-   `tmux new-window -d -t "$KEEL_MASTER_NAME": -n pr-<number> "sh $TMPDIR/pr-review-<number>.sh; exec $SHELL"`
-   (the `:` after the session name is needed: without it tmux answers
-   "index 0 in use").
-5. Wait about 20 seconds (`sleep 20` in the background), then
-   `tmux capture-pane -p -J -t "$KEEL_MASTER_NAME":pr-<number>`. It shows
-   "Created cloud session", the session's `claude.ai/code` link and
-   `claude --teleport session_…`. Tell the user that link. If it shows an
-   error instead, tell the user the error, leave 👀 in place, and stop.
+5. Tell the user the review started in a new window, which shows the cloud
+   session's `claude.ai/code` link (you can't read that window). If the command
+   itself fails, tell the user the error, leave 👀 in place, and stop.
 
 ## 4. Wait for the approval
 
@@ -87,7 +79,7 @@ a `sleep 120` run in the background between them:
 
 Done when `reviews` has an `APPROVED` review by that login submitted after
 the start time. If the PR is merged or closed meanwhile, or 60 minutes pass
-without the approval: tell the user (with the cloud session's link), leave
+without the approval: tell the user (the window may show why), leave
 👀 in place, and stop without ✅.
 
 ## 5. Mark it done
@@ -98,5 +90,4 @@ without the approval: tell the user (with the cloud session's link), leave
 2. Tell the user, in one short message: the PR, how many P0 and P-critical
    findings were commented (count the approver's review comments since the
    start: `gh api repos/karmasuite/karmasuite/pulls/<number>/comments`), the
-   approval, and the cloud session's link.
-3. Close the tmux window: `tmux kill-window -t "$KEEL_MASTER_NAME":pr-<number>`.
+   approval, and that the review's window can be closed.
