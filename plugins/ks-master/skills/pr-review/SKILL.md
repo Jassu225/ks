@@ -36,7 +36,7 @@ fine.
 
 ## 3. Start the cloud review
 
-`claude --cloud` needs a terminal, so it starts in a window of its own.
+Keel starts it without a window and prints its link.
 
 1. Note the time: `date -u +%Y-%m-%dT%H:%M:%SZ` (the start, for step 4).
 2. Session name: `<ticket> PR <number> review` (no ticket: `PR <number> review`).
@@ -45,7 +45,7 @@ fine.
    single quotes (so it must hold no `'`):
 
    ```
-   keel session start --dir <checkout> --app claude -- -n "<session name>" --cloud '<task>'
+   keel session start --cloud '<task>' --name "<session name>" --dir <checkout>
    ```
 
    The task, word for word except the placeholders:
@@ -61,9 +61,9 @@ fine.
    > 5. When done, reply with the PR link, the number of findings you
    >    commented and the state of the approval.
 
-5. Tell the user the review started in a new window, which shows the cloud
-   session's `claude.ai/code` link (you can't read that window). If the command
-   itself fails, tell the user the error, leave 👀 in place, and stop.
+5. It takes up to 90 seconds and prints the cloud session's `claude.ai/code`
+   link: tell the user that link. If it fails, tell the user what it printed,
+   leave 👀 in place, and stop.
 
 ## 4. Wait for the approval
 
@@ -79,7 +79,7 @@ a `sleep 120` run in the background between them:
 
 Done when `reviews` has an `APPROVED` review by that login submitted after
 the start time. If the PR is merged or closed meanwhile, or 60 minutes pass
-without the approval: tell the user (the window may show why), leave
+without the approval: tell the user (with the cloud session's link), leave
 👀 in place, and stop without ✅.
 
 ## 5. Mark it done
@@ -90,4 +90,4 @@ without the approval: tell the user (the window may show why), leave
 2. Tell the user, in one short message: the PR, how many P0 and P-critical
    findings were commented (count the approver's review comments since the
    start: `gh api repos/karmasuite/karmasuite/pulls/<number>/comments`), the
-   approval, and that the review's window can be closed.
+   approval, and the cloud session's link.
