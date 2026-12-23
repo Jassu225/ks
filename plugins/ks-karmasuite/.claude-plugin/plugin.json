@@ -1,6 +1,6 @@
 {
   "name": "ks-karmasuite",
-  "version": "0.11.7",
+  "version": "0.12.0",
   "description": "KarmaSuite's project plugin for the keel workflow: its worktree setup and shared-memory jobs (keel-plugin.json), its coding and source rules, its skills, its two Neon connections and the guard that keeps production read-only",
   "author": {
     "name": "Jaswanth Sai Sattenapalli"
