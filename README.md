@@ -4,8 +4,9 @@ KarmaSuite's own plugins, on top of [Keel](https://github.com/Jassu225/keel)
 (the phased workflow, the session board and the master session). Marketplace
 `karmasuite`:
 
-- **`ks-karmasuite`**: KarmaSuite's project profile for Keel: its remote, worktree recipe, rules, sources and knowledge base (`profile.json`), its format, lint and type-check hooks, its skills, the deploy command, the Slack templates, its two Neon connections and the guard that keeps production read-only. See `plugins/ks-karmasuite/README.md`.
-- **`ks-master`**: skills for KarmaSuite's keel master session only, loaded by its launcher and never installed. See `plugins/ks-master/README.md`.
+- **`ks-karmasuite`**: KarmaSuite's project profile for Keel: its remote, worktree recipe, rules, sources and knowledge base (`profile.json`), its format, lint and type-check hooks, its skills, the Slack templates, the Atlassian connection and the psql guard, in Claude Code and in Codex. See `plugins/ks-karmasuite/README.md`.
+- **`ks-neon`**: KarmaSuite's two Neon connections, the guard that keeps production read-only, and the rules for using them, in Claude Code and in Codex. A plugin of its own because Codex asks for its hooks to be approved again after every release of the plugin that holds them. See `plugins/ks-neon/README.md`.
+- **`ks-master`**: skills for KarmaSuite's keel master session only, in Claude Code and in Codex, loaded by its launcher and never installed. See `plugins/ks-master/README.md`.
 
 ## Install
 
@@ -33,6 +34,7 @@ in the checkout:
 ```bash
 for p in board browser grain linear messaging slack; do keel project plugins add keel-$p@keel; done
 keel project plugins add ks-karmasuite@karmasuite --from https://github.com/karmasuite/ks
+keel project plugins add ks-neon@karmasuite
 keel setup sync
 ```
 

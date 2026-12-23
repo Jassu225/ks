@@ -15,6 +15,17 @@ Everything org- and grant-specific — the template, where figures come from, wh
 - `references/iteration-protocol.md` — versioning, paste/SHA protocol, scoring instruments, replay validation. Load before Phase 4.
 - `references/failure-catalog.md` — every known failure mode + countermeasure. Load before Phase 3 and re-scan when a run misbehaves.
 
+## Steps at a glance
+
+This file is longer than what some apps load of a skill (Codex: the first 8,000 bytes). If the text you have stops before "## Phase 5", read the whole `SKILL.md` from this skill's folder before Phase 3.
+
+0. **Intake** (always first; blocks everything): the deliverable, the template, the ground truth, the input files — `references/question-checklist.md` §A.
+1. **Probes** before writing any rule: check what the agent itself can reach.
+2. **Customer questions**: only what the probes couldn't answer.
+3. **Author the ruleset**: every rule written into the saved script, each with a hard assertion.
+4. **The run loop**: run → score → fix, one versioned change at a time.
+5. **Save, replay-validate, hand over.**
+
 ## The five laws (learned at ~$3 + 20 min per violation)
 
 1. **The saved script is the deliverable, not the prompt.** `generationCode` is re-mounted every turn and silently overrides new prompt rules. Every rule must be written INTO the script; the script carries a `# RULESET vNN` stamp checked by an assertion; replay means EXECUTE — artifacts conform to the script, never the reverse. Pin the gathered-data schema (a `GATHER_MANIFEST` naming every file, key, and producing query, validated at load). Unpinned schema is what forces a replay to "adapt" the script and drift.

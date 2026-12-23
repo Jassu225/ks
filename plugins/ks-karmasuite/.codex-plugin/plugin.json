@@ -1,0 +1,8 @@
+{
+  "name": "ks-karmasuite",
+  "version": "0.13.0",
+  "description": "KarmaSuite's project plugin for the keel workflow, in Claude Code and in Codex: its worktree setup and shared-memory jobs (keel-plugin.json), its coding and source rules, its skills, the Atlassian connection for Loom, and the psql guard",
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": "./.mcp.json"
+}

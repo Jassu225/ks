@@ -1,0 +1,11 @@
+{
+  "name": "ks-neon",
+  "version": "0.1.0",
+  "description": "KarmaSuite's two Neon connections, the guard that keeps production read-only, and the rules for using them; in Claude Code and in Codex",
+  "author": {
+    "name": "Jaswanth Sai Sattenapalli"
+  },
+  "dependencies": [
+    "keel@keel"
+  ]
+}

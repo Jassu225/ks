@@ -9,7 +9,9 @@ KarmaSuite has a **pluggable per-page AI chat system** (built in KAR-12473; firs
 
 **The Account Mapping implementation is the canonical reference for every step.** When in doubt, open the referenced file and mirror it. Full file map: `references/architecture-map.md`. Hard-won pitfalls: `references/gotchas.md` — read it before Phases 3–5.
 
-## Working order
+## Steps at a glance
+
+This file is longer than what some apps load of a skill (Codex: the first 8,000 bytes). If the text you have stops before "## Verification & shipping", read the whole `SKILL.md` from this skill's folder before Phase 1.
 
 The phases below need not run strictly sequentially, but this order is optimal (proven by KAR-12473's refactor-first discipline):
 
@@ -28,7 +30,7 @@ Keep refactor commits (Phase 3) separate from feature commits — reviewers veri
 
 ## Phase 0 — Clarifying questions
 
-Ask the user (use AskUserQuestion where options are enumerable) before writing any code:
+Ask the user before writing any code (offer the choices as options where they can be listed):
 
 1. **Which page/tab?** Which React component renders it, and what URL/tab-state activates it?
 2. **Scope entity** — is the page fund-scoped (a `fundId` is on the URL/props)? `AiThread` has a `fundId` column and `startThreadForKind` / `listThreadsByKind` already accept an optional `fundId` filter. Any OTHER scoping entity (org-only is fine; a different entity needs schema discussion — flag it).
@@ -51,7 +53,7 @@ Goal: a complete inventory of the **getter and setter tRPC procedures** the page
 
 Produce a table: `procedure | server file | read/write | Core exists? | permission gate | side effects | client invalidation recipe | client-side derivations`. Present it to the user for scope confirmation.
 
-Prefer Serena (`find_symbol`, `find_referencing_symbols`) for this sweep; delegate to `keel:codebase-analyzer` agents for large pages.
+Prefer Serena (`find_symbol`, `find_referencing_symbols`) for this sweep; for large pages, start subagents that use the skill `keel:codebase-analyzer`.
 
 ## Phase 2 — Agent kind + skeleton handler
 
@@ -79,7 +81,7 @@ For every procedure from Phase 1 that a tool will need and that lacks a Core:
 - Return values: extend Core returns with fields the client invalidation recipe needs (e.g. `{ fundId, changedMappingFields }`) — the tool result rides the stream to the client dispatcher.
 - Read `references/gotchas.md` § "Core extraction traps" (nested `$transaction`, App Router import graph, stale sibling `schema.ts` files, generated columns).
 
-**Verification**: existing tests for those routers pass UNCHANGED (run with `dangerouslyDisableSandbox`, `TZ=UTC vitest run <path> --max-concurrency=1 --no-file-parallelism`). Commit refactors separately from feature work.
+**Verification**: existing tests for those routers pass UNCHANGED (run outside the sandbox, `TZ=UTC vitest run <path> --max-concurrency=1 --no-file-parallelism`). Commit refactors separately from feature work.
 
 ## Phase 4 — AI tools + handler `buildTools`
 
@@ -140,8 +142,8 @@ Recommend when writes are destructive or the agent plans from documents. All pre
 
 ## Verification & shipping
 
-- Server sweep: `cd apps/www && TZ=UTC vitest run tests/server/ai --max-concurrency=1 --no-file-parallelism` (dangerouslyDisableSandbox — DB on localhost). Router suites touched by Phase 3 pass unchanged. Client suite for touched components.
+- Server sweep: `cd apps/www && TZ=UTC vitest run tests/server/ai --max-concurrency=1 --no-file-parallelism` (outside the sandbox — the DB is on localhost). Router suites touched by Phase 3 pass unchanged. Client suite for touched components.
 - Static-mock suites (`claimsFileButNoneArrived.test.ts` etc.) WILL break when `buildTools` grows the import graph — fix by extending their manual mocks in place (see gotchas).
 - Manual E2E checklist: FAB visible only on the target tab with flag on → fresh chat → a read, a write, grid/page refreshes live without reload → history list scoped to page entity → old thread read-only (composer hidden; direct POST 403s) → mid-generation switch/close confirms.
-- Hooks handle prettier/eslint/tsc on Stop — do not run them manually; DO run them on modified files before pushing (CLAUDE.md).
+- No hook formats, lints or type-checks: `quality-format.sh`, `quality-lint.sh`, `quality-typecheck.sh` are on PATH when a check is asked for (see the project rules).
 - Ship as a stacked PR sequence when large (KAR-12473 precedent: framework refactor → cores → kind skeleton → tools → UI → skill/prompt).

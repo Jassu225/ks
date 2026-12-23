@@ -41,7 +41,7 @@ Every item below cost a debugging session or a review finding. Check the relevan
 - Handlers importing the tools index pull the uploadThing chain → server tests may need `vi.mock("server-only", () => ({}))` (established pattern in `tests/server/ai/`).
 - `anthropicFetchWrapper.test.ts` asserts skill-constant composition (REPORT_SKILLS spread FIRST, exactly one custom entry) — reordering a skills constant breaks it.
 - Stale generated Prisma client / stale test-DB enums after migrations → `prisma generate` + `pnpm migrate:reset:test` before blaming code.
-- DB-backed runs: `dangerouslyDisableSandbox: true`, `TZ=UTC vitest run <path> --max-concurrency=1 --no-file-parallelism`.
+- DB-backed runs: outside the sandbox (the DB is on localhost), `TZ=UTC vitest run <path> --max-concurrency=1 --no-file-parallelism`.
 
 ## Skill upload traps (Phase 6)
 

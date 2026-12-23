@@ -12,7 +12,7 @@ Greptile reviews every PR. Its review loop is the `greploop` skill (`review.loop
 
 ## Code Quality
 
-Do not run ESLint or Prettier manually — hooks handle formatting and linting automatically on every Stop and SubagentStop event. Type checking is not a hook (it was too heavy to run on every stop): run `quality-typecheck.sh` (on `PATH`; it checks only the changed files) once per phase during phase verification, not after every edit. Tests must also be run explicitly during phase verification.
+No hook formats, lints or type-checks, in either app. `quality-format.sh`, `quality-lint.sh` and `quality-typecheck.sh` (on `PATH`; each looks only at the changed files) are there when a check is asked for. Tests must be run explicitly during phase verification.
 
 ## Testing
 
@@ -46,7 +46,7 @@ When creating a new view or modifying an existing one, **do not edit `database_v
 
 ## Neon (the database's branches)
 
-Which Neon connection to use, and how, is in this plugin's `rules/neon.md`. The plugin adds it to the session itself, wherever it is switched on, so it is not repeated here.
+Which Neon connection to use, and how, comes with the `ks-neon` plugin, which adds its rules to the session itself, so they are not repeated here.
 
 ## Engine and Business Logic
 
@@ -63,7 +63,7 @@ Which Neon connection to use, and how, is in this plugin's `rules/neon.md`. The 
 
 ## Linear Operations
 
-Always use the `/keel-linear:linear` command for any Linear-related operations:
+Always use the skill `keel-linear:linear` for any Linear-related operations:
 - Reading tickets/issues (e.g., KAR-XXX)
 - Listing project issues or checking project status
 - Creating or updating issues
@@ -85,7 +85,7 @@ Tell the user what you changed.
 
 ## Slack
 
-Always use the `/keel-slack:slack` command for any Slack-related operations. The `slack` CLI is available in `$PATH`.
+Always use the skill `keel-slack:slack` for any Slack-related operations. The `slack` CLI is available in `$PATH`.
 
 When a message should mention or address someone (e.g., "ask John…", "tell Sarah…") or a team ("ask the engineers…"), write the plain handle — `@john`, `@engineers` — in the message text. `slack message send` / `reply` / `update` encode handles into real mentions (`<@U…>` for users, `<!subteam^S…|@handle>` for user groups, `<!here>`/`<!channel>`/`<!everyone>` for the broadcast ones), so no manual ID lookup is needed. Confirm the handle exists first with `slack user info <name>` or `slack usergroup info <name>` — an unresolvable handle is silently left as literal text and notifies nobody. Handles inside `--blocks` JSON are NOT encoded; write `<@U…>` there yourself.
 

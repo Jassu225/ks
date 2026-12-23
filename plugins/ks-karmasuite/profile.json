@@ -43,7 +43,7 @@
       ],
       "recognises": "^([A-Za-z]+-[0-9]+|https://linear\\.app/[^/]+/issue/[A-Za-z]+-[0-9]+(/.*)?)$",
       "start": "keel-start-ticket",
-      "use": "Units of work are Linear tickets (team KAR). Use /keel-linear:linear, which drives the `linear` CLI: `linear issue get <id>` for a ticket and its comments, status changes when a phase starts or a PR opens, comments for updates. A PR closes its ticket with \"Closes KAR-<n>\"."
+      "use": "Units of work are Linear tickets (team KAR). Use the skill keel-linear:linear, which drives the `linear` CLI: `linear issue get <id>` for a ticket and its comments, status changes when a phase starts or a PR opens, comments for updates. A PR closes its ticket with \"Closes KAR-<n>\"."
     },
     {
       "name": "slack",
@@ -51,14 +51,14 @@
         "context",
         "updates"
       ],
-      "use": "Discussion is in Slack. Use /keel-slack:slack, which drives the `slack` CLI: read a ticket's thread for context; post the PR review request and the release note from KarmaSuite's templates (its rules say where they are), to the channel each template names, after the user confirms the message."
+      "use": "Discussion is in Slack. Use the skill keel-slack:slack, which drives the `slack` CLI: read a ticket's thread for context; post the PR review request and the release note from KarmaSuite's templates (its rules say where they are), to the channel each template names, after the user confirms the message."
     },
     {
       "name": "grain",
       "can": [
         "context"
       ],
-      "use": "Customer and team calls are recorded in Grain. Use the `grain` CLI for transcripts and summaries; to see what was on screen, delegate to the keel-grain:grain-recording-watcher agent."
+      "use": "Customer and team calls are recorded in Grain. Use the `grain` CLI for transcripts and summaries; to see what was on screen, start a subagent and tell it to use the skill keel-grain:grain-recording-watcher."
     },
     {
       "name": "vercel",
@@ -90,46 +90,5 @@
   },
   "knowledge": {
     "path": "~/git/ks-docs"
-  },
-  "neon": {
-    "protected_branches": [
-      "br-round-breeze-217777"
-    ],
-    "protected_computes": [
-      "ep-young-night-859618"
-    ],
-    "protected_projects": [
-      "shiny-king-488253"
-    ],
-    "project_tools": [
-      "update_project",
-      "delete_project",
-      "set_default_branch"
-    ],
-    "copy_from": [
-      {
-        "tool": "create_branch",
-        "argument": "parent_id"
-      }
-    ],
-    "api_tools": [
-      "call_api"
-    ],
-    "require_branch": [
-      "run_sql",
-      "run_sql_transaction",
-      "explain_sql_statement",
-      "describe_table_schema",
-      "get_database_tables",
-      "inspect_database",
-      "list_slow_queries",
-      "get_connection_string",
-      "get_neon_auth_config",
-      "complete_query_tuning",
-      {
-        "tool": "restore_snapshot",
-        "argument": "target_branch_id"
-      }
-    ]
   }
 }

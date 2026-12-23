@@ -1,7 +1,8 @@
 #!/bin/bash
 
-# PreToolUse hook of the ks-karmasuite plugin, for Neon's MCP tools
-# (hooks/hooks.json): keeps a session from changing KarmaSuite's protected
+# PreToolUse hook of the ks-neon plugin, for Neon's MCP tools
+# (hooks/hooks.json), in Claude Code and in Codex: keeps a session from
+# changing KarmaSuite's protected
 # (production) database branch, and lets it be READ only through a Neon
 # connection that Neon itself keeps read-only.
 #
@@ -23,8 +24,13 @@
 # `.mcp.json`: a normal one, and one with `?readonly=true` on its address. With
 # that mark Neon's hosted server removes every write tool and runs SQL in a READ
 # ONLY transaction. A connection counts as read-only here only when:
-#   - its tools are this plugin's: mcp__plugin_<this plugin>_<server>__<tool>
-#     (Claude Code names a plugin's servers so), and
+#   - its tools are this plugin's. Claude Code names them
+#     mcp__plugin_<this plugin>_<server>__<tool>; Codex names them
+#     mcp__<server>__<tool>, without the plugin, every character other than
+#     A-Z a-z 0-9 _ as "_" (neon-ro: mcp__neon_ro__…). Which form applies
+#     follows from the hook's input: Codex sends a `turn_id`, Claude Code
+#     doesn't. When a server of Codex's own config cleans to the same name,
+#     Codex adds "_<12 hex>" to both, and then neither counts as read-only; and
 #   - <server>'s address in THIS plugin's `.mcp.json` is
 #     https://mcp.neon.tech/…?…readonly=true, the mark there exactly once.
 # So the answer comes from the file Claude Code started the connection from, in
@@ -79,12 +85,18 @@
 #     connection, on production, `SHOW transaction_read_only` answers `on`;
 #   - a connection added by hand under the very name Claude Code gives this
 #     plugin's read-only one (plugin_<this plugin>_<server>) would pass for it;
+#     in Codex, where the name has no plugin in it, that is a server named
+#     `neon_ro` or `neon-ro` in a config that Codex reads while this plugin's
+#     own isn't loaded (when both are, Codex adds "_<hex>" to both names);
 #   - a compute or a project is protected only once its id is in neon.json;
 #   - `api_tools` (call_api) can send any request to Neon's API: only requests
 #     that name something protected are stopped here. A request about another
 #     branch passes.
 
 INPUT=$(cat)
+# Without jq nothing here can be read. Leave with an error, not in silence:
+# the hook entry's "onFailure": "block" then refuses the call, in both apps.
+command -v jq >/dev/null 2>&1 || { echo "the Neon guard needs jq, which is not on PATH" >&2; exit 1; }
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN="${CLAUDE_PLUGIN_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 
@@ -108,6 +120,11 @@ REST="${NAME#mcp__}"
 SERVER="${REST%__*}"
 TOOL="${REST##*__}"
 case "$(printf '%s' "$SERVER" | tr '[:upper:]' '[:lower:]')" in (*neon*) ;; (*) exit 0 ;; esac
+
+# Which app: Codex sends a turn_id with every tool call, Claude Code doesn't.
+APP=claude
+[ "$(jq -r '.turn_id | type' <<<"$INPUT" 2>/dev/null)" != string ] || APP=codex
+[ "${KEEL_APP:-}" != codex ] || APP=codex
 
 # 4. no readable settings: nothing says what to protect, so nothing passes.
 # neon.json (the object itself) is read first; only when the file does not exist
@@ -204,11 +221,19 @@ fact() { jq -r "$1 // empty" <<<"$FACTS" 2>/dev/null; }
 # Anything that goes wrong here leaves read_only unset, which is "can write".
 CONNECTION='{}'
 connection() {
-  CONNECTION=$(jq -nc --arg server "$SERVER" \
-    --slurpfile plugin "$PLUGIN/.claude-plugin/plugin.json" --slurpfile mcp "$PLUGIN/.mcp.json" '
+  # Codex reads .codex-plugin/plugin.json; while it is missing, the
+  # Claude Code manifest stands in for it (it names no servers either).
+  local codex_manifest="$PLUGIN/.codex-plugin/plugin.json" root_manifest=""
+  [ -e "$codex_manifest" ] || codex_manifest="$PLUGIN/.claude-plugin/plugin.json"
+  [ ! -e "$PLUGIN/plugin.json" ] || root_manifest=yes
+  CONNECTION=$(jq -nc --arg server "$SERVER" --arg app "$APP" --arg root_manifest "$root_manifest" \
+    --slurpfile plugin "$PLUGIN/.claude-plugin/plugin.json" --slurpfile codex "$codex_manifest" \
+    --slurpfile mcp "$PLUGIN/.mcp.json" '
     # Claude Code writes a plugin and its server into the tool name with every
-    # character outside these replaced by "_".
+    # character outside these replaced by "_"; Codex writes the server alone,
+    # and turns "-" into "_" as well.
     def norm: gsub("[^A-Za-z0-9_-]"; "_");
+    def codex_norm: gsub("[^A-Za-z0-9_]"; "_");
     # null when the entry is a read-only connection to Neon; else what is wrong.
     def problem:
       if type != "object" then "is not a server entry"
@@ -227,17 +252,26 @@ connection() {
     | ($manifest.name | if type == "string" and length > 0 then norm else error("the plugin has no name") end) as $name
     # Servers written into plugin.json itself would not be in .mcp.json: then this file is not the whole truth.
     | (if ($manifest | has("mcpServers")) then error("plugin.json has mcpServers of its own") else . end)
+    # In Codex the servers come from what .codex-plugin/plugin.json names: it
+    # must be this .mcp.json (or nothing, which is the same). A plugin.json at
+    # the root would win over it.
+    | (if $app == "codex" then
+         (if $root_manifest == "yes" then error("a plugin.json at the root") else . end)
+         | ($codex[0] | if type == "object" then . else error("the Codex manifest is not an object") end
+            | .mcpServers // "./.mcp.json"
+            | if IN("./.mcp.json", ".mcp.json") then . else error("the Codex manifest names other servers") end)
+       else . end)
     | ($mcp[0] | if type == "object" then . else error(".mcp.json is not an object") end
        | if has("mcpServers") then .mcpServers else . end
        | if type == "object" then . else error("mcpServers is not an object") end) as $servers
-    | [$servers | to_entries[] | {server: ("plugin_" + $name + "_" + (.key | norm)), key, problem: (.value | problem)}] as $all
+    | [$servers | to_entries[] | {server: (if $app == "codex" then (.key | codex_norm) else "plugin_" + $name + "_" + (.key | norm) end), key, problem: (.value | problem)}] as $all
     | [$all[] | select(.server == $server)] as $mine
     | [$all[] | select(.problem == null) | "mcp__" + .server + "__"] as $use
     | if ($mine | length) == 0 then
         {read_only: false, why: "it is not one of the connections the \($name) plugin brings, so it counts as one that can write", use: $use}
       elif all($mine[]; .problem == null) then {read_only: true, use: $use}
       else {read_only: false, why: ("it is the plugin'"'"'s \"" + $mine[0].key + "\" connection, which " + (first($mine[] | .problem | select(. != null)))), use: $use} end
-  ' 2>/dev/null) || CONNECTION=$(jq -nc --arg plugin "$PLUGIN" '{read_only: false, why: "the connections of the plugin cannot be read (\($plugin)/.mcp.json or .claude-plugin/plugin.json is missing or not as expected)", use: []}')
+  ' 2>/dev/null) || CONNECTION=$(jq -nc --arg plugin "$PLUGIN" '{read_only: false, why: "the connections of the plugin cannot be read (\($plugin)/.mcp.json, .claude-plugin/plugin.json or .codex-plugin/plugin.json is missing or not as expected)", use: []}')
 }
 
 HIT_ID=$(fact .hit.id)

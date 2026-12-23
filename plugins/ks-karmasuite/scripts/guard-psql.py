@@ -13,6 +13,10 @@ host each one connects to:
   can't be told (a variable not set in the same command, a command
     substitution, a service file): "ask", saying why.
 
+In Codex (the input has a `turn_id`, or KEEL_APP=codex) a hook can refuse but
+not ask, so every "ask" is a "deny" there, telling the agent to give the user
+the command to run themselves.
+
 The reason never carries a connection string, a user or a password: only host
 names and variable names.
 
@@ -626,11 +630,22 @@ def decide(command, outer_env):
     if unknown:
         parts.append("psql's database host can't be told from the command ("
                      + "; ".join(unknown) + ").")
-    return " ".join(parts) + " Allow it?"
+    return " ".join(parts)
+
+
+ASK = " Allow it?"
+DENY = (" Refused, because this app can't ask first. Don't run it another way:"
+        " give the user the command, so they can run it themselves.")
+
+
+def in_codex(data):
+    return os.environ.get("KEEL_APP") == "codex" or (
+        isinstance(data, dict) and isinstance(data.get("turn_id"), str))
 
 
 def main():
     raw = sys.stdin.read()
+    data = None
     try:
         data = json.loads(raw)
         command = (data.get("tool_input") or {}).get("command") or ""
@@ -638,12 +653,13 @@ def main():
             return
         reason = decide(command, os.environ)
     except Exception:  # never let a bug wave a production psql through
-        reason = "The psql guard could not read this command, so it can't tell which database psql would reach. Allow it?"
+        reason = "The psql guard could not read this command, so it can't tell which database psql would reach."
     if reason:
+        codex = in_codex(data) or (data is None and '"turn_id"' in raw)
         json.dump({"hookSpecificOutput": {
             "hookEventName": "PreToolUse",
-            "permissionDecision": "ask",
-            "permissionDecisionReason": reason,
+            "permissionDecision": "deny" if codex else "ask",
+            "permissionDecisionReason": reason + (DENY if codex else ASK),
         }}, sys.stdout)
 
 
@@ -725,10 +741,18 @@ def self_test():
     base_env = {k: v for k, v in os.environ.items()
                 if not k.startswith("PG") and k != "DATABASE_URL"}
     failed = 0
-    for command, want, extra, must, must_not in CASES:
+    runs = [(c, want, extra, must, must_not, False) for c, want, extra, must, must_not in CASES]
+    # The same cases as Codex sends them: every "ask" becomes "deny".
+    runs += [(c, "deny" if want == "ask" else want, extra, must, must_not, True)
+             for c, want, extra, must, must_not in CASES]
+    for command, want, extra, must, must_not, codex in runs:
         env = dict(base_env, **extra)
-        payload = json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Bash",
-                              "tool_input": {"command": command, "description": "x"}})
+        env.pop("KEEL_APP", None)
+        call = {"hook_event_name": "PreToolUse", "tool_name": "Bash",
+                "tool_input": {"command": command, "description": "x"}}
+        if codex:
+            call.update(turn_id="t-1", model="m", permission_mode="bypassPermissions")
+        payload = json.dumps(call)
         p = subprocess.run([hook], input=payload, capture_output=True, text=True, env=env)
         out = p.stdout.strip()
         got, reason = None, ""
@@ -744,7 +768,7 @@ def self_test():
         problems += [f"reason leaks {w!r}: {reason}" for w in must_not + [SECRET] if w in reason]
         if problems:
             failed += 1
-            print("FAIL", repr(command), *problems, sep="\n  ")
+            print("FAIL", "(codex)" if codex else "(claude)", repr(command), *problems, sep="\n  ")
     # Speed: a command without psql must leave at once (no python started).
     import time
     payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": "ls -la"}})
@@ -752,7 +776,7 @@ def self_test():
     for _ in range(20):
         subprocess.run([hook], input=payload, capture_output=True, text=True, env=base_env)
     ms = (time.time() - t) / 20 * 1000
-    print(f"{len(CASES) - failed}/{len(CASES)} cases pass; no-psql call {ms:.0f} ms")
+    print(f"{len(runs) - failed}/{len(runs)} cases pass (Claude Code and Codex); no-psql call {ms:.0f} ms")
     return 1 if failed else 0
 
 

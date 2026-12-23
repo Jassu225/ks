@@ -1,0 +1,4 @@
+{
+  "autoUpdate": true,
+  "requires": { "keel": ">=2.45.0" }
+}

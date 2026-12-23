@@ -1,0 +1,7 @@
+{
+  "name": "ks-master",
+  "version": "0.2.0",
+  "description": "KarmaSuite's own skills for its keel master session (karmasuite-master), in Claude Code and in Codex: reviewing a pull request from its Slack review request. Loaded by the master's launcher for that session only; never installed",
+  "skills": "./skills/",
+  "hooks": {}
+}
