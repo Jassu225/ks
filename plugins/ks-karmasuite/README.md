@@ -36,7 +36,7 @@ by where it is switched on, not by a test inside it.
   the KarmaSuite checkout. It is on KarmaSuite's shared plugin list
   (`keel project plugins list`), which `keel setup sync` applies on each Mac.
   When it is not switched on, a session in KarmaSuite says so in its first
-  lines and `keel setup doctor` warns (`profile:plugin`): until then neither the
+  lines and `keel doctor` warns (`profile:plugin`): until then neither the
   Neon guard nor the format and lint hooks are running.
 
 ## Updating
@@ -62,7 +62,7 @@ auto-update skips these records. So a worktree keeps loading an old copy.
 4. prints what changed: plugin, folder, from → to.
 
 It writes `~/.claude/plugins`, which the agents' sandbox blocks, so you run it,
-not an agent. Keel's own plugins get the same from `keel setup update`.
+not an agent. Keel's own plugins get the same from `keel update`.
 `--self-test` checks it against a throwaway checkout, worktree and records.
 
 ## Code review: Greptile

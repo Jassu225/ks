@@ -16,7 +16,7 @@
 # installPath and gitCommitSha as the checkout's record, lastUpdated now,
 # `auto` on. The plugin cache keeps every version, so a session still running
 # the old copy goes on working until it reloads. (Keel's own plugins get the
-# same from `keel setup update`; this is KarmaSuite's copy of that logic.)
+# same from `keel update`; this is KarmaSuite's copy of that logic.)
 #
 # Steps:
 #   1. in the main checkout: `claude plugin marketplace update karmasuite`,
