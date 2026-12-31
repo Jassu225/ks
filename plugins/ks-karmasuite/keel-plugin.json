@@ -33,6 +33,15 @@
       "timeout": "2m",
       "retry": "2m",
       "on": { "start": true, "peer": "memory-push" }
+    },
+    {
+      "name": "docs-pull",
+      "enabled": true,
+      "run": "scripts/docs-pull.sh",
+      "lock": "docs",
+      "timeout": "2m",
+      "retry": "2m",
+      "on": { "start": true, "every": "30m", "wake": true }
     }
   ]
 }

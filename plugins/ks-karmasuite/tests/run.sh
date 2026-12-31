@@ -1,6 +1,6 @@
 #!/bin/bash
 # Tests of the ks-karmasuite plugin: its manifests (Claude Code, Codex, the
-# marketplace) and the psql guard's cases. Run from anywhere: tests/run.sh
+# marketplace), the psql guard's cases and the docs-pull job. Run from anywhere: tests/run.sh
 set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MARKET="$ROOT/../../.claude-plugin/marketplace.json"
@@ -24,5 +24,6 @@ for s in "$ROOT"/skills/*/SKILL.md; do
 done
 OUT=$("$ROOT/scripts/guard-psql.sh" --self-test 2>&1) && check "psql guard" ok ok || check "psql guard" "$OUT" ok
 echo "$OUT" | tail -1
+OUT=$("$ROOT/tests/docs-pull.sh" 2>&1) && check "docs-pull job" ok ok || check "docs-pull job" "$OUT" ok
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
