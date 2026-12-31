@@ -24,13 +24,14 @@ in `karmasuite-master` before doing anything.
 
 | Skill | What it does |
 |---|---|
-| `ks-master:pr-review <Slack link>` | From a review request in the PR review channel: 👀 on the message, a cloud review of the PR that comments its P0 and P-critical findings and approves it, the master watching the PR with `gh` until the approval lands, then ✅ on the message and the 👀 removed. In Claude Code the review is a cloud Claude Code session running `/code-review high`; in Codex it is Codex's own cloud review, asked for with an `@codex review` PR comment that also asks it to approve (whether it can is the Codex user's cloud setup; not tried yet), never a Claude Code session |
+| `ks-master:pr-review <Slack link>` | From a review request in the PR review channel: 👀 on the message, a cloud review of the PR that comments its P0 and P-critical findings and approves it, the master watching the PR with `gh` until the approval lands, then ✅ on the message and the 👀 removed. In Claude Code the review is a cloud Claude Code session running `/code-review high`; in Codex it is a Codex cloud session with the same task, never a Claude Code session (not tried yet: whether it can comment and approve depends on the ChatGPT workspace's Codex cloud and its GitHub access). Not an `@codex review` comment: OpenAI documents no approval for it |
 
 Running the skill is the user's request for those reactions (and removing the
 👀) on that one message, which the master's rules otherwise forbid.
 
 The cloud session is started with `keel session start --cloud` (keel 2.38.0 or
-newer), which prints its link and opens no window. The
+newer; for Codex, keel 2.50.0 or newer, with `--app codex`), which prints its
+link (Codex: its id) and opens no window. The
 master doesn't wait for a message from it (a cloud session can message back
 only while Remote Control is connected there): it watches the PR's reviews
 instead, every 2 minutes for up to an hour.

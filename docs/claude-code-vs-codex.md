@@ -65,7 +65,8 @@ They said "let's go with your recommendation" to the points marked (rec.), and t
    because Keel's hook has 15 s in Codex and these get 60 s each. Since the plugin now brings its own hooks
    (section 3), that limit is gone: they could run after each turn in Codex too, as in Claude Code. The user's to
    decide again.
-4. **Vercel connection:** the plugin brings it, for both apps. Serena later. (rec.)
+4. **Vercel connection:** not in ks-karmasuite (changed 2026-12-31): a Keel plugin of its own, in Keel's
+   backlog. Serena later.
 5. **Atlassian connection:** comes along, since Looms need it. (rec.)
 6. **Memory sync:** stays in this plugin for now. Later Keel does it natively, then it is removed here.
 7. **Codex installs ks-karmasuite whole** (decided in the Keel session, later the same day): the plugin brings its
@@ -133,8 +134,7 @@ the real Codex and a stand-in plugin; not pushed yet). Guide: Keel's `docs/keel-
   `dangerouslyDisableSandbox`; both skills open with "Steps at a glance" inside the first 8,000 bytes, and say
   to read the whole file when cut. `tests/run.sh`: 11 checks plus the psql guard's 112 cases.
 - **ks-master 0.2.0**: Codex form (skills, no hooks). `pr-review` tells the apps apart (`CODEX_THREAD_ID`); in
-  Codex it comments `@codex review` asking for P0/P1 inline comments and an approval, waits for a review by a
-  login containing `codex`, ✅ only on an approval. Not tried yet.
+  Codex it starts a Codex cloud session with the same task (section 4). Not tried yet.
 
 **Release:** one push. A Mac then has no Neon connection and no Neon guard until the user adds `ks-neon` to
 KarmaSuite's plugin list (`keel project plugins add ks-neon@karmasuite`): the connections leave with the
@@ -147,7 +147,7 @@ old tools stop matching. Before release: a refused production call in a real Cod
 | Part | What to do |
 |---|---|
 | Codex manifest | `.codex-plugin/plugin.json` as above, version equal to `.claude-plugin/plugin.json` and the marketplace entry; a test that they match |
-| Connections | `neon`, `neon-ro`, Atlassian (and Vercel, below) come from `.mcp.json` in both apps |
+| Connections | `neon`, `neon-ro` (ks-neon) and Atlassian (ks-karmasuite) come from `.mcp.json` in both apps |
 | Both guards | `"onFailure": "block"` on their hook entries (Claude Code documents the same field since v2.1.295: a failed start, an exit other than 0 or 2, a timeout or unreadable output refuses). Print only JSON; when something inside goes wrong, exit non-zero, never print plain text. A test that `onFailure` holds only `block` |
 | Telling the apps apart | `turn_id` in the input means Codex (SessionStart: the plugin root under `/plugins/cache/`). `CLAUDE_PLUGIN_ROOT` is set in both, and scripts still fall back to their own folder |
 | Neon guard | Codex's names: `mcp__neon__…` writes, `mcp__neon_ro__…` reads only, and that only while `neon-ro`'s address in `.mcp.json` has `readonly=true`. Anything else with Neon in it is treated as one that can write. Server names could be made more distinctive to avoid a clash, but that changes Claude Code's names too: the user's to decide |
@@ -155,7 +155,7 @@ old tools stop matching. Before release: a refused production call in a real Cod
 | Format and lint hooks | Per section 2, point 3: in Codex either leave at once, or block the turn (`{"decision":"block","reason":…}`) |
 | Neon rules | The SessionStart hook as today; it reaches the model in Codex too |
 | Rules and skills | One text that is true in both apps: Neon by connection name and both tool-name forms; format and lint per app; no Claude-only tool names. Codex puts only the first 8,000 bytes of a named skill in the context, and both skills are longer (18,064 and 12,173 bytes): the essentials first |
-| Vercel | Add its server to `.mcp.json`; then tell the user to remove the one added by hand, or both are there |
+| Vercel | Not here: a Keel plugin of its own (Keel's backlog, 2026-12-31) |
 | PR review | Section 4 |
 | `test-writer` | In the karmasuite repository, not here: a skill both apps can use, with the agent file pointing to it. `CLAUDE.md` there names the agent |
 
@@ -177,18 +177,13 @@ covers one that was never approved. `neon-ro` is kept read-only by Neon itself, 
 
 ## 4. PR review from a master in Codex
 
-- **What was found:** codex-cli 0.179.0 has no command that starts a cloud session (`codex cloud`: "unrecognized
-  subcommand"). But OpenAI documents a review in Codex's cloud, asked for with a PR comment `@codex review`:
-  Codex reacts with 👀 and posts a normal GitHub review, P0 and P1 findings only.
-  https://developers.openai.com/codex/integrations/github
-- **It needs, once:** Codex cloud set up for `karmasuite/karmasuite`, and Code review switched on for it in
-  Codex's settings (the user, or whoever administers it). Not checked whether that is so.
-- **Proposed:** the skill picks by the app it runs in. In Codex: comment `@codex review` on the PR, wait for its
-  review, then go on as today (✅ in place of 👀).
-- **Open:** today the cloud session also approves the PR, always. The docs found don't say Codex can approve one.
-  So who approves: the master with `gh pr review --approve` once the review is there, or nobody? The user's to
-  decide. Until then a Codex master should say it can't, rather than start a Claude Code session.
-- `codex review` (local, on the Mac) exists too, but the user asked for the cloud.
+- **Decided:** a master in Codex starts a Codex cloud session, never a Claude Code one. `ks-master:pr-review`
+  (ks-master 0.3.0) runs `keel session start --cloud --app codex` (keel 2.50.0 or newer) with the same task as in
+  Claude Code (check out the branch, review every change against its base, comment P0 and P1 findings inline,
+  approve, change no code). Not an `@codex review` comment: OpenAI documents no approval for it.
+- The master watches the PR for an approval by its own `gh` login or by a login containing `codex`. It never
+  approves the PR itself. Whether the Codex cloud session can comment and approve depends on the ChatGPT
+  workspace's Codex cloud and its GitHub access. Not tried yet.
 
 ## 5. Not here
 
@@ -220,11 +215,19 @@ covers one that was never approved. `neon-ro` is kept read-only by Neon itself, 
   memory as a part of Keel, for every project and both apps"); when Keel does it, the two jobs leave this
   plugin.
 
+- **ks-karmasuite's `bin/` commands stay old after `/reload-plugins`** (2026-12-31, from the Keel session).
+  Claude Code appends each plugin's `bin/` to PATH and leaves the old version's folder in front after an update,
+  so the six commands (`quality-*.sh`, `ks-update`, `ks-loom-upload`, `ks-loom-title`) run the old scripts until
+  the session restarts. Fixed in ks-karmasuite 0.13.1: each wrapper runs the script from
+  `keel root ks-karmasuite`, falling back to its own copy (tried from the checkout, a worktree, and without
+  keel on PATH; a Codex worktree not yet). Try each from the checkout, a Claude Code worktree and
+  a Codex worktree (in Codex `keel root` answers Claude Code's install, which may be newer than a held Codex
+  copy), and `ks-update` on its own. Codex itself is not affected: Keel sets PATH once at launch.
+
 ## 7. Open questions
 
-1. Who approves the PR after a Codex cloud review (section 4)? Decided: the `@codex review` comment also asks
-   Codex to approve; whether it can is the Codex user's own cloud setup. No fallback, never a Claude Code
-   cloud session from Codex. Not tried yet.
+1. Who approves the PR after a Codex cloud review (section 4)? Decided: the Codex cloud session, as the
+   Claude Code one does; whether it can is the workspace's setup. Never this session. Not tried yet.
 2. Is Codex cloud, with Code review, set up for the karmasuite repository?
 3. Format and lint: decided no hooks in either app; on request only (`quality-*.sh` on PATH).
 4. Anything more from Keel than section 3 lists? No; keel 2.45.0 is pushed.

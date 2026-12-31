@@ -11,7 +11,7 @@
       "name": "ks-karmasuite",
       "source": "./plugins/ks-karmasuite",
       "description": "KarmaSuite's project plugin for the keel workflow, in Claude Code and in Codex: its worktree setup and shared-memory jobs (keel-plugin.json), its coding and source rules, its skills, the Atlassian connection for Loom, and the psql guard",
-      "version": "0.13.0",
+      "version": "0.13.1",
       "author": {
         "name": "Jaswanth Sai Sattenapalli"
       },
@@ -39,7 +39,7 @@
       "name": "ks-master",
       "source": "./plugins/ks-master",
       "description": "KarmaSuite's own skills for its keel master session (karmasuite-master), in Claude Code and in Codex: reviewing a pull request from its Slack review request. Loaded by the master's launcher for that session only; never installed",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "author": {
         "name": "Jaswanth Sai Sattenapalli"
       },
