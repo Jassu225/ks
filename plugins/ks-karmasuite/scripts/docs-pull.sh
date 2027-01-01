@@ -6,8 +6,9 @@
 # Gets the keel job input (one JSON object) on stdin; the folder is
 # project.config.knowledge.path (`~/` expanded). Pulls only when the clone is on
 # main and no tracked file is changed (untracked files are left alone; git
-# refuses a pull that would overwrite one). Otherwise, or with no clone on this
-# Mac, exit 0 with a summary saying why it skipped. Never commits, pushes,
+# refuses a pull that would overwrite one). Otherwise, with no knowledge.path
+# set, or with no clone on this Mac, exit 0 with a summary saying why it
+# skipped; job input that is not JSON is a failure. Never commits, pushes,
 # stashes, rebases or resets. Last line of stdout: {"summary": …}. A failure:
 # the reason on stderr, exit 1. Bash 3.2.
 set -u
@@ -18,8 +19,9 @@ fail() { echo "docs-pull: $1" >&2; exit 1; }
 done_() { jq -n -c --arg s "$1" '{summary: $s}'; exit 0; }
 
 command -v jq >/dev/null 2>&1 || { echo "docs-pull: jq is not installed" >&2; exit 1; }
-DIR=$(printf '%s' "$INPUT" | jq -r '.project.config.knowledge.path // empty' 2>/dev/null)
-[ -n "$DIR" ] || fail "project.config.knowledge.path is not set"
+printf '%s' "$INPUT" | jq -e 'type == "object"' >/dev/null 2>&1 || fail "the job input on stdin is not a JSON object"
+DIR=$(printf '%s' "$INPUT" | jq -r '.project.config.knowledge.path // empty')
+[ -n "$DIR" ] || done_ "skipped: no documentation path set (knowledge.path)"
 case "$DIR" in
   "~") DIR="$HOME" ;;
   "~/"*) DIR="$HOME/${DIR#"~/"}" ;;

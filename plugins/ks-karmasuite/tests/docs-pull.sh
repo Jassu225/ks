@@ -2,7 +2,8 @@
 # Tests of scripts/docs-pull.sh against throwaway repos in a temp folder: behind
 # and clean (pulls), already current, untracked file (pulls), changed tracked
 # file (skips), another branch (skips), diverged (fails, nothing changed),
-# unreachable remote (fails), no clone (skips). Prints "ok" or the failures.
+# unreachable remote (fails), no clone (skips), no knowledge.path (skips),
+# input not JSON (fails). Prints "ok" or the failures.
 set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 JOB="$ROOT/scripts/docs-pull.sh"
@@ -56,6 +57,7 @@ g "$T/docs" remote set-url origin "$T/missing.git"
 OUT=$(run "$T/docs"); expect "unreachable remote" 1 "" "$OUT" $?
 
 OUT=$(run "$T/nowhere"); expect "no clone" 0 "skipped: no clone" "$OUT" $?
-OUT=$(printf '{"project":{"config":{}}}' | "$JOB" 2>"$T/err"); expect "no knowledge.path" 1 "" "$OUT" $?
+OUT=$(printf '{"project":{"config":{}}}' | "$JOB" 2>"$T/err"); expect "no knowledge.path" 0 "skipped: no documentation path" "$OUT" $?
+OUT=$(printf 'not json' | "$JOB" 2>"$T/err"); expect "input not JSON" 1 "" "$OUT" $?
 
 if [ -z "$FAILS" ]; then echo ok; else echo "$FAILS" | sed '/^$/d'; exit 1; fi
