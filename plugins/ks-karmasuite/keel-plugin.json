@@ -1,7 +1,16 @@
 {
   "masterPlugins": ["ks-master"],
   "autoUpdate": true,
-  "requires": { "keel-board": ">=0.25.0" },
+  "requires": { "keel-board": ">=0.25.0", "keel": ">=2.61.0" },
+  "userHooks": {
+    "codex": [
+      {
+        "event": "PreToolUse",
+        "command": "\"$HOME/.local/bin/ks-codex-hook\" ks-karmasuite@karmasuite pre-tool-use",
+        "setup": "Run `! ks-codex-hooks install`, then approve the ks-codex-hook entry in Codex's /hooks"
+      }
+    ]
+  },
   "events": {
     "worktree-setup": {
       "before": "scripts/strip-tracked-claude.sh",

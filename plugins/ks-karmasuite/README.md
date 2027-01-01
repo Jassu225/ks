@@ -14,12 +14,13 @@ by where it is switched on, not by a test inside it.
 | `rules/master.md` | Rules for KarmaSuite's keel master session only (`karmasuite-master`): PR review requests and `/ks-master:pr-review`. Named in `profile.json` (`master.rules`), so keel appends it to the master's system prompt at its start or restart (it survives compaction); no other session reads it |
 | `.mcp.json` | `atlassian`, Atlassian's MCP server, for Loom videos (see "Loom") |
 | `.codex-plugin/plugin.json` | The plugin's Codex form: skills, `.mcp.json` and the hooks (see "In Codex") |
-| `hooks/hooks.json`, `scripts/guard-psql.sh`, `scripts/guard-psql.py` | The psql guard: before a Bash call that runs `psql`, asks the user first when it connects to a host that is not local (localhost, 127.x, ::1, a socket, or no host); also asks when the host can't be told from the command (a variable not set in it, a command substitution, a service file). The question names the host only, never the connection string. Local psql runs unasked. In Codex, where a hook can't ask, it refuses instead and the agent gives the user the command to run. Its hook entry carries `"onFailure": "block"`: when it crashes or times out, the call is refused. A script (tsx, npx) can still reach a database without psql. `scripts/guard-psql.sh --self-test` runs its cases, as both apps send them |
+| `hooks/hooks.json`, `scripts/guard-psql.sh`, `scripts/guard-psql.py` | The psql guard: before a Bash call that runs `psql`, asks the user first when it connects to a host that is not local (localhost, 127.x, ::1, a socket, or no host); also asks when the host can't be told from the command (a variable not set in it, a command substitution, a service file). The question names the host only, never the connection string. Local psql runs unasked. In Codex, where a hook can't ask, it refuses instead and the agent gives the user the command to run. Its hook entry carries `"onFailure": "block"`: when it crashes or times out, the call is refused. In Codex it runs from the person's `~/.codex/hooks.json` (see "In Codex"). A script (tsx, npx) can still reach a database without psql. `scripts/guard-psql.sh --self-test` runs its cases, as both apps send them |
 | `stash/` | Stashed, not loaded (Claude Code reads only `commands/`, `skills/` and `bin/` at the plugin's root): the deploy command (`stash/commands/deploy.md`, `/ks-karmasuite:deploy`: list the commits in `main` not yet in `live`, post them, pull `main` into `live` and push), its scripts, `bin/` wrappers and evals. Move them back to bring it back |
 | `slack-templates/` | The PR review request and the release announcement, with KarmaSuite's channels: plain files the rules point at |
 | `scripts/quality-*.sh`, `scripts/typecheck.sh` | Format (Prettier), lint (ESLint) and type-check the changed TypeScript files, on request only (`bin/quality-*.sh`); no hook runs them |
 | `keel-plugin.json` jobs, `scripts/memory-*.sh`, `scripts/docs-pull.sh` | Run by keel-board's daemon on each Mac. `memory-push` and `memory-pull` sync the shared Claude memory clone. `docs-pull` keeps the knowledge base clone (`knowledge.path`, `~/git/ks-docs`) current: at the daemon's start, every 30 minutes and on wake, `git pull --ff-only origin main`, only when the clone is on `main` with no tracked file changed (untracked files are left alone). It skips with a summary otherwise, when this Mac has no clone or when no `knowledge.path` is set, fails on a diverged clone or no network, and never commits, pushes, stashes or resets. `tests/docs-pull.sh` runs its cases |
 | `scripts/strip-tracked-claude.sh` | Removes the repository's tracked `.claude` files before and after a worktree is made |
+| `bin/ks-codex-hooks`, `scripts/codex-hooks.py`, `scripts/codex-launcher.sh`, `scripts/codex-hook.sh` | The psql guard in Codex, from the person's own hooks file, approved once per Mac; see "In Codex" |
 | `bin/ks-update`, `scripts/ks-update.sh` | Brings ks-karmasuite up to date in the checkout and in every worktree; you run it (see "Updating") |
 | `bin/ks-loom-upload`, `bin/ks-loom-title` | Loom uploads: the signed S3 PUT and the video's title from its PR; see "Loom" |
 | `skills/` | `add-page-ai-chat`, `create-report-agent` |
@@ -163,15 +164,37 @@ KarmaSuite's plugin list beside this one. See its README.
 
 ## In Codex
 
-`.codex-plugin/plugin.json` (no `plugin.json` at the root) gives Codex the same plugin: the skills, the Atlassian
-connection and the hooks (`hooks/hooks.json`: the psql guard), so they run there as in Claude Code.
+`.codex-plugin/plugin.json` (no `plugin.json` at the root) gives Codex the skills and the Atlassian connection,
+but **no hooks** (`"hooks": {}`): Codex would ask to approve a plugin's own hooks again after every release, a
+skill line or the version alone included, and skip them without a word until then. The psql guard runs in Codex
+from the person's own `~/.codex/hooks.json` instead, approved once per Mac:
 
-- **Approve the hooks in `/hooks`** after every release, on each Mac with Codex: Codex drops the approval at any
-  change to the plugin, the version alone included, and skips unapproved hooks without a word. Keel starts no
-  KarmaSuite Codex session until they are approved.
+1. **`! ks-codex-hooks install`** (it writes `~/.codex` and `~/.local/bin`, which the agents' sandbox blocks):
+   copies the launcher to `~/.local/bin/ks-codex-hook` and appends one PreToolUse entry (`Bash`, timeout 10,
+   `"onFailure": "block"`) at the end of `~/.codex/hooks.json`, with a backup. Nothing else in the file is
+   changed or moved: Codex ties an entry's approval to its place, so one put before Keel's would take Keel's
+   approval away.
+2. **Approve it once in Codex's `/hooks`.** Nothing writes the approval for you.
+3. **`ks-codex-hooks check`** says whether the launcher is current and the entry is there, approved and on
+   (it asks `codex app-server`). An unapproved or changed entry is skipped silently, even with `block`, so
+   **Keel starts no KarmaSuite Codex session** while it is missing, not approved or switched off: the entry is
+   declared in `keel-plugin.json` (`userHooks`, keel 2.61.0 or newer, hence `requires`).
+
+- **The launcher** (`scripts/codex-launcher.sh`) fires in every Codex session and folder. Where ks-karmasuite isn't
+  switched on it leaves at once: on means the nearest `.codex/config.toml` naming `plugins."ks-karmasuite@karmasuite"`
+  (else the person's own) has it enabled, looked up from the tool call's folder (its `workdir`) and from the
+  session's, either one counting; a file it can't read counts as on. A `cd` into KarmaSuite from a session
+  elsewhere isn't seen. Where it is on, it runs `scripts/codex-hook.sh` from `keel root ks-karmasuite`,
+  found at each run, and refuses the call when that folder can't be found.
+- **Fails closed:** a crash, a timeout, or a deleted launcher refuses the call (measured with Codex 0.179.0). A
+  deleted launcher refuses every Codex shell call, in every folder, until `ks-codex-hooks install` runs again.
+- **The trade-off:** after the one approval, a release's changed guard code runs without Codex asking again.
+- **Changing the entry's text** (command, matcher, timeout, onFailure) makes every Mac approve it again: `remove`,
+  then `install`. `ks-codex-hooks remove` takes it out; entries after it move up and need approving again.
 - The psql guard refuses instead of asking (a Codex hook can't ask), and the agent gives the user the command.
 
-`tests/run.sh` checks the manifests and runs the psql guard's cases.
+`tests/run.sh` checks the manifests, runs the psql guard's cases, `tests/codex-hooks.sh` (the launcher and the
+installer, no Codex) and `tests/docs-pull.sh`.
 
 See Keel's `plugins/keel/scripts/README.md` (https://github.com/Jassu225/keel), "Profiles", for every field of
 `profile.json` and how to write one for another project.

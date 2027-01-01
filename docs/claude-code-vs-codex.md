@@ -113,6 +113,17 @@ the real Codex and a stand-in plugin; not pushed yet). Guide: Keel's `docs/keel-
   `currentHash`). ANY change to the plugin (a skill's line, the version alone) makes it "modified": the hook then
   fails ("plugin contents changed; hook approval required"), which lets the call through, or refuses it with
   `onFailure: block`. So every release needs a new `/hooks` approval on each Mac with Codex.
+- **The person's own `~/.codex/hooks.json`** (measured 2027-01-01, Codex 0.179.0): an entry there is approved
+  by its own text (command, matcher, timeout, onFailure; reformatting or an unknown key doesn't matter) and its
+  place, key `<file>:<event>:<group>:<handler>`, with one `trusted_hash`. Changing, deleting or recreating the
+  script the command runs keeps the approval. An entry put BEFORE another takes that one's key, and both stop
+  running; appending keeps every other approval. Unapproved or changed: skipped silently, even with `block`.
+  `"onFailure": "block"` works there: exit 1, a timeout, broken JSON, or a missing command (127) refuse the call.
+  Matchers `Bash`, `*` or none match the shell tool (tool_name `Bash`; `exec_command` and `shell` don't). The
+  hook runs under zsh (non-login, `.zshenv` only) with Codex's environment and `cwd` in its input.
+  `codex app-server` (`initialize`, then `hooks/list` with `{"cwds":[…]}`) lists each hook's `trustStatus` and
+  `enabled` in about 25 ms. A plugin's `"hooks": {}` loads none of its hooks, even with `hooks/hooks.json`
+  there; the key left out loads `hooks/hooks.json`.
 - **Update during a session:** Codex deletes the old version's folder; the open session keeps the old guard's
   path. With `onFailure: block` every matched call is refused until the session restarts; without it, unguarded.
 - **Stop:** `{"decision":"block","reason":…}` continues the turn with the reason. `SubagentStop` exists as an event.
@@ -193,19 +204,17 @@ covers one that was never approved. `neon-ro` is kept read-only by Neon itself, 
 
 ## 6. Backlog
 
-- **Codex asks to approve a plugin's hooks again after every release** (2026-12-23). Codex fingerprints the
-  whole plugin, so any change to ks-karmasuite (a skill line, the version alone) drops the approval of its
-  `psql` guard, and ks-neon's releases do the same for the Neon guard. A wrapper script inside the plugin
-  doesn't help. Ideas, none built:
-  - one entry script per plugin (`scripts/hook.sh <subcommand>`); in Codex the hook entries live in the
-    person's own Codex hooks file, calling a stable launcher Keel installs (`keel setup sync`), which finds the
-    plugin's current folder. Approved once per Mac. To measure first: whether a user-level hook's approval
-    covers only the entry or also the script it calls; `onFailure` there; such hooks fire in every Codex
-    session, so the launcher must leave at once where the plugin is off, and a broken launcher with `block`
-    would refuse every shell call. Needs Keel. Hooks would then work in Codex only where Keel set them up, so
-    ks-neon keeps its own hooks inside the plugin (a hand-installed ks-neon must not bring `neon` unguarded);
-  - or move the `psql` guard into ks-neon, which is released rarely.
-  - Decided for now: keep it as it is. See how Plannotator handles hooks in Codex first.
+- **Codex asks to approve a plugin's hooks again after every release** (2026-12-23). Built for ks-karmasuite
+  (2027-01-01, the user's choice): its Codex manifest gives no hooks (`"hooks": {}`); `ks-codex-hooks install`
+  (run by the person once per Mac) copies a launcher to `~/.local/bin/ks-codex-hook` and appends one entry to
+  `~/.codex/hooks.json`, approved once in `/hooks`; the launcher leaves at once where the plugin is off and runs
+  the guard from `keel root ks-karmasuite` where it is on. `ks-codex-hooks check` asks `codex app-server`
+  whether the entry is there, approved and on. Trade-off: a release's changed guard code runs without Codex
+  asking again. ks-neon keeps its own hooks (released rarely; Keel's check covers them, and a Neon install
+  without this set-up never runs unguarded). Keel 2.61.0 starts no KarmaSuite Codex session while the entry
+  is missing, not approved or switched off: `keel-plugin.json` declares it (`userHooks`) and requires keel
+  2.61.0. Run end to end in the real Codex (fake model): a remote `psql` refused with the entry approved, also
+  with the tool call's `workdir` in another folder; a missing launcher refuses every shell call.
 
 - **Memory sync for Codex** (2026-12-23). ks-karmasuite's jobs `memory-push` and `memory-pull` sync Claude
   Code's memory folder between the Macs; Codex doesn't read it, so a Codex session neither sees nor adds to
@@ -233,7 +242,7 @@ covers one that was never approved. `neon-ro` is kept read-only by Neon itself, 
 4. Anything more from Keel than section 3 lists? No; keel 2.45.0 is pushed.
 5. Guards in a plugin of their own? Decided: yes, `ks-neon`, for the Neon guard and connections.
 6. Distinctive Neon server names (to avoid a clash in Codex), at the cost of new tool names in Claude Code?
-7. ks-karmasuite's hooks in Codex? Decided: yes, everything that runs in Claude Code runs in Codex, with a
-   `/hooks` approval after every release.
+7. ks-karmasuite's hooks in Codex? Decided: yes, everything that runs in Claude Code runs in Codex. Since
+   2027-01-01 from the person's `~/.codex/hooks.json`, approved once per Mac, not after every release.
 8. `scripts/suggest-code-simplifier.sh`: removed. Its hook was taken out on 2026-04-01 (c10dafe); the script
    was left behind and ran in neither app.
